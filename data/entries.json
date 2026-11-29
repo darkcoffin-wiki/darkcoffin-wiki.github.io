@@ -1,5 +1,5 @@
 {
- "entry_count": 252,
+ "entry_count": 258,
  "entries": [
   {
    "id": "hx-001",
@@ -3278,6 +3278,84 @@
    "date": "2026-08-14 23:26:41",
    "date_level": "A",
    "source_hash": "3b9727603b0cb1af"
+  },
+  {
+   "id": "hx-253",
+   "title": "花絮：新希联机密国民会议",
+   "kind": "花絮",
+   "collection": "未收录补录",
+   "origin": "群聊",
+   "file": "hx-253-新希联机密国民会议.md",
+   "chars": 4290,
+   "date": "2026-11-12 00:00:00",
+   "date_level": "A",
+   "date_note": "日期取自作者文件名中的发布日期（未到时分）",
+   "source_hash": "a05680f4a6ccf3ae"
+  },
+  {
+   "id": "hx-254",
+   "title": "花絮：北沙地堡军官小会",
+   "kind": "花絮",
+   "collection": "未收录补录",
+   "origin": "群聊",
+   "file": "hx-254-北沙地堡军官小会.md",
+   "chars": 4428,
+   "date": "2026-11-12 00:00:00",
+   "date_level": "A",
+   "date_note": "日期取自作者文件名中的发布日期（未到时分）",
+   "source_hash": "293d25c6251061e7"
+  },
+  {
+   "id": "hx-255",
+   "title": "花絮：北沙三日制宪会议",
+   "kind": "花絮",
+   "collection": "未收录补录",
+   "origin": "群聊",
+   "file": "hx-255-北沙三日制宪会议.md",
+   "chars": 4435,
+   "date": "2026-11-12 00:00:00",
+   "date_level": "A",
+   "date_note": "日期取自作者文件名中的发布日期（未到时分）",
+   "source_hash": "5461f92fa3350da0"
+  },
+  {
+   "id": "hx-256",
+   "title": "花絮：新希联国会保卫战",
+   "kind": "花絮",
+   "collection": "未收录补录",
+   "origin": "群聊",
+   "file": "hx-256-新希联国会保卫战.md",
+   "chars": 4005,
+   "date": "2026-11-12 00:00:00",
+   "date_level": "A",
+   "date_note": "日期取自作者文件名中的发布日期（未到时分）",
+   "source_hash": "412e4b5ce11a3cd4"
+  },
+  {
+   "id": "hx-257",
+   "title": "长歌：无罪之城与老兵之心",
+   "kind": "长歌",
+   "collection": "未收录补录",
+   "origin": "群聊",
+   "file": "hx-257-无罪之城与老兵之心.md",
+   "chars": 4448,
+   "date": "2026-11-27 00:00:00",
+   "date_level": "A",
+   "date_note": "日期取自作者文件名中的发布日期（未到时分）",
+   "source_hash": "c106b9b57ed95ff6"
+  },
+  {
+   "id": "hx-258",
+   "title": "长歌：为人民可以献出的",
+   "kind": "长歌",
+   "collection": "未收录补录",
+   "origin": "群聊",
+   "file": "hx-258-为人民可以献出的.md",
+   "chars": 4486,
+   "date": "2026-11-27 00:00:00",
+   "date_level": "A",
+   "date_note": "日期取自作者文件名中的发布日期（未到时分）",
+   "source_hash": "734ccf7ec872bc5c"
   }
  ]
 }

@@ -240,7 +240,7 @@ def joint_index():
 
   <a class="station-card warn" id="station-report" href="report/index.html">
     <h2>分析站</h2>
-    <p class="sum">基于《黑柩设定集》与跑团记录的<strong>专题研究报告</strong>：制度 · 法律 · 刑罚 · 意识形态 · 政权 · 人物；另设<strong>跑团集锦</strong>（把一段跑团记录读成一篇长文）与<strong>独立作品研究</strong>（附小说原著全文）。</p>
+    <p class="sum">基于黑柩花絮、跑团记录和设定的<strong>专题研究报告</strong>、<strong>跑团集锦</strong>和<strong>独立作品研究</strong>。</p>
     <ul class="nums">
       <li><b>{report.get('reports', '—')}</b> 份报告</li>
       <li><b>{novel.get('works', '—')}</b> 部原著</li>
