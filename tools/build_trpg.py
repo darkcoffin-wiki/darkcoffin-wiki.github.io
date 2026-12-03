@@ -236,6 +236,7 @@ def crosslink(escaped_html, _keys):
 
 SLUGS = {}
 PLAYER_COUNT = 0        # main() 里按 data/players.json 填；首页 hero 用它
+DICE = None             # main() 里按 trpg-data/dice_recovery.json 填；骰点复核用
 XLINK_REL = "../../"   # 从 session/ 或 season/ 回到站点根
 
 # 只有起始时间戳、无法标记结束时间的场次，统一加这句标注（改这里即可换措辞）
@@ -288,6 +289,7 @@ def page(title, body, rel, extra_head="", body_class=""):
     <a href="{rel}index.html#seasons">季志</a>
     <a href="{rel}timeline.html">时间轴</a>
     <a href="{rel}players.html">玩家</a>
+    <a href="{rel}dice.html">骰点</a>
     <span class="nav-sep"></span>
     <a class="nav-other" href="{rel}../huaxu/index.html" title="切换到花絮站">花絮站 →</a>
     <a class="nav-other" href="{rel}../lore/index.html" title="切换到设定站">设定站 →</a>
@@ -419,11 +421,27 @@ def render_season(s, sess_of_season, all_sess):
     _zhi = "团志" if _short else "季志"
     _anchor = "shorts" if _short else "seasons"
     _ov = "本团概览" if _short else "本季概览"
+    _rec = (DICE or {}).get("by_season", {}).get(s["name"])
+    _rec_html = ""
+    if _rec:
+        _victim = ("<br>净版骰点记录<b>只收了 <code>ra</code> 指令、没抄机器人的回执</b>"
+                   "（A 形态整批漏收），所以季志里的骰点条数明显偏少。"
+                   "<b>季志正文若写着「本场骰点记录未记」，那是净版口径，按原始记录不成立。</b>"
+                   ) if _rec["a_format_victim"] else ""
+        _rec_html = (
+            '<section class="card dice-rec"><h2 class="plain">骰点（原始记录复核）</h2>'
+            '<p class="muted">原始记录里本季共 <b>%d</b> 条检定；其中 <b>%d</b> 条带机器人原文的成败、'
+            '<b>%d</b> 条带目标值。判成败的依据：%s。%s</p>'
+            '<p class="muted">逐场条数与口径说明见 <a href="../dice.html">骰点复核</a>。</p></section>'
+            % (_rec["checks"], _rec["tagged"], _rec["with_target"],
+               html.escape(_rec["basis"]), _victim))
+
     body = f"""<article class="season-page">
 <nav class="crumbs"><a href="../index.html">跑团首页</a> · <a href="../index.html#{_anchor}">{_zhi}</a> · {html.escape(_sh)}</nav>
 <h1>{html.escape(_sh)} <span class="muted">{_zhi}</span></h1>
 <p class="muted">{len(sess_of_season)} 场 · {sum(x['hanzi'] for x in sess_of_season):,} 汉字 ·
    本页 {sum(len(x['text']) for x in s['sections_numbered']):,} 字符</p>
+{_rec_html}
 <section class="card"><h2 class="plain">{_ov}</h2><div class="tw"><table class="kv">{meta_rows}</table></div></section>
 <nav class="toc" id="toc"><h2 class="plain">目录</h2><ol>{toc}</ol></nav>
 {''.join(parts)}
@@ -508,6 +526,17 @@ def render_session(s, i, sess, seasons_by_name):
     season = seasons_by_name.get(s["season"], {})
     ov = (season.get("overview") or {})
     badge = ("本季完整度：" + ov.get("完整度", "—")[:60]) if ov else ""
+    _season_rec = (DICE or {}).get("by_season", {}).get(s["season"]) or {}
+    _n_rec = (_season_rec.get("sessions") or {}).get(str(s["no"]))
+    _rec_html = ""
+    if _n_rec is not None:
+        _rec_html = (
+            '<p class="dice-rec-line">原始记录里本场有 <b>%d</b> 条检定%s'
+            '　<a href="../dice.html">骰点复核</a></p>'
+            % (_n_rec,
+               ("（季志标了「未记」，但原始记录里确实有这些检定——净版只抄了 <code>ra</code> 指令）"
+                if s["n_dice"] == 0 else
+                "（季志的骰点栏是净版口径，可能少列）") if s["n_dice"] < _n_rec else ""))
     return f"""<article class="sess-page">
 <nav class="crumbs"><a href="../index.html">跑团首页</a> ·
   <a href="../season/{season_slug(s['season'])}.html">{html.escape(group_label(s['season']))}</a> ·
@@ -515,6 +544,7 @@ def render_session(s, i, sess, seasons_by_name):
 <h1>{html.escape(group_label(s['season']))} · 第 {s['no']} 场</h1>
 <p class="muted">{s['hanzi']:,} 汉字 · 决策点 {s['n_decisions']} 条 · 骰点 {s['n_dice']} 条
    {('· ' + html.escape(badge)) if badge else ''}</p>
+{_rec_html}
 <nav class="toc" id="toc"><h2 class="plain">目录</h2><ol>{toc}</ol></nav>
 {''.join(fields)}
 {extra}
@@ -649,6 +679,113 @@ def render_players(doc):
 </article>"""
 
 
+def render_dice(dice):
+    """骰点复核页：结论、根因、全团表、按场、口径与下载。"""
+    by = dice["by_season"]
+    order = ["第一季·星灯之谜", "第二季·星都陨落", "第三季·青都疑云",
+             "第四季上·夜都曙光", "第四季下·夜都曙光", "第五季·青都大选",
+             "第六季·血与火", "第七季·太阳照常升起", "第八季·人民万岁",
+             "第九季上·阳谋", "第九季下·再聚", "幕间季二·狂飙",
+             "短团·重置版·星都陨落", "短团·竖棺", "短团·西沙", "短团·食龙则肥"]
+    order = [x for x in order if x in by] + [x for x in by if x not in order]
+    tot = dice["total"]
+
+    rows = []
+    for name in order:
+        r = by[name]
+        cls = ' class="hot"' if r["a_format_victim"] else ""
+        rows.append(
+            '<tr%s><td><a href="season/%s.html">%s</a></td><td class="mono">%d</td>'
+            '<td class="mono">%d</td><td class="mono">%d</td><td>%s</td></tr>'
+            % (cls, season_slug(name), html.escape(group_label(name)),
+               r["checks"], r["tagged"], r["with_target"], html.escape(r["basis"])))
+    table = ('<div class="tw"><table class="dice-sum"><thead><tr>'
+             '<th>团 / 季</th><th>检定条数</th><th>带原文成败</th><th>带目标值</th>'
+             '<th>判成败依据</th></tr></thead><tbody>%s</tbody>'
+             '<tfoot><tr><th>合计</th><th class="mono">%d</th><th class="mono">%d</th>'
+             '<th class="mono">%d</th><th></th></tr></tfoot></table></div>'
+             % ("".join(rows), tot["checks"], tot["tagged"], tot["with_target"]))
+
+    # 按场明细（每季一张折叠表）
+    sess_blocks = []
+    for name in order:
+        r = by[name]
+        ss = sorted(((int(k), v) for k, v in (r.get("sessions") or {}).items()))
+        if not ss:
+            continue
+        # 第七季有一个「0」桶：归位时落在第 1 场起点之前，站上没有「第 0 场」这张卡
+        def _row(no, n):
+            if no < 1:
+                return ('<tr><td>场前（未归场）</td><td class="mono">%d</td>'
+                        '<td class="muted">归位落在第 1 场起点之前</td></tr>' % n)
+            return ('<tr><td>第 %d 场</td><td class="mono">%d</td>'
+                    '<td><a href="session/%s.html">看场次卡</a></td></tr>'
+                    % (no, n, session_slug({"season": name, "no": no})))
+        cells = "".join(_row(no, n) for no, n in ss)
+        sess_blocks.append(
+            '<details class="sub"><summary>%s　<span class="muted">%d 条 · %d 场</span></summary>'
+            '<div class="tw"><table class="dice-sum"><thead><tr><th>场</th><th>检定</th><th></th>'
+            '</tr></thead><tbody>%s</tbody></table></div></details>'
+            % (html.escape(group_label(name)), r["checks"], len(ss), cells))
+
+    victims = "、".join(html.escape(x) for x in dice["a_format_victims"])
+    return f"""<article class="dice-page">
+<nav class="crumbs"><a href="index.html">跑团首页</a> · 骰点复核</nav>
+<h1>骰点复核</h1>
+<p class="muted">全 16 个团 · {format(tot['checks'], ',')} 条检定 ·
+   带机器人原文成败 {format(tot['tagged'], ',')} 条 · 带目标值 {format(tot['with_target'], ',')} 条</p>
+
+<section class="card">
+  <h2 class="plain">一句话结论</h2>
+  <p>16 个团全都有出目，一条都不缺。此前看到的「骰点 0」「本场骰点记录未记」，
+     不是记录里没有骰子，而是<b>净版骰点记录只收了 KP 敲的 <code>ra</code> 指令，没抄机器人回的那一行结果</b>。</p>
+</section>
+
+<section>
+  <h2>根因：净版抓错了行</h2>
+  <p>机器人回执有几种形态，净版的取行规则只认其中一部分：</p>
+  <div class="tw"><table class="dice-sum"><thead><tr><th>形态</th><th>长什么样</th><th>净版收了？</th></tr></thead><tbody>
+    <tr><td>A 带技能＋成败</td><td><code>进行顺风车潜行检定：d100=42/50 常规成功</code></td><td class="bad">没收</td></tr>
+    <tr><td>B 裸骰 / 指令</td><td><code>[时间] KP：ra 潜行 50</code>、<code>掷骰：d100=11</code></td><td>收了</td></tr>
+    <tr><td>C 掷骰＋技能名</td><td><code>Apollo·Green掷骰 观察50: D100=48</code></td><td>收了</td></tr>
+  </tbody></table></div>
+  <p>A 形态只出现在四个团：<b>{victims}</b>——恰好就是被判定「没有出目」的那四个。</p>
+</section>
+
+<section>
+  <h2>全团表</h2>
+  {table}
+  <p class="muted">「带原文成败」＝机器人自己在回执里写了成功／失败／大成功／大失败；
+     「推算」＝只有出目与目标值，按 COC7 反推（≤目标 常规、≤目标/2 困难、≤目标/5 极难、1 大成功、100 大失败），
+     <b>只能当参考，不要当原文引用</b>。</p>
+</section>
+
+<section>
+  <h2>按场明细</h2>
+  <p class="muted">场次归位用的是「中点切分」（每场起点到下一场起点之间归本场），不是原文标注的场次起止；
+     单条时间戳或「次日」写法的场次，归位误差最大半小时。</p>
+  {"".join(sess_blocks)}
+</section>
+
+<section class="card">
+  <h2 class="plain">已知局限（照这个口径读）</h2>
+  <ul class="gaps">
+    <li>五、六、八（第 7 场起）、九上、幕间二、重置版、二、三：机器人不给成败标签，只能用出目与目标值推算。</li>
+    <li>第三季 35/81 条无目标值（原文写「由于80」「由于困难聆听 30」这类），无法判成败。</li>
+    <li>技能名带人名：<code>侦查</code>／<code>鸣侦查</code>／<code>小智侦查</code> 混用，按技能统计前要先剥人名前缀。</li>
+    <li>准正式记录合集是另一层材料，没有并进来，避免与原始记录重复计数。</li>
+    <li>「季志」里的骰点条数是<b>净版口径</b>（按季志列出的骰点行数），与本页的「检定条数」不是同一把尺，两者不可直接加减。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>全量表</h2>
+  <p>4,418 行的逐条明细（时间、掷骰名、技能、目标、出目、原文成败、推算成败、格式）：
+     <a href="assets/dice-checks.csv" download>下载 dice-checks.csv</a>（约 380 KB，带 BOM，Excel 直接打开）</p>
+</section>
+</article>"""
+
+
 def render_index(sess, seasons, whitelist_note):
     def card(s):
         items = [x for x in sess if x["season"] == s["name"]]
@@ -696,6 +833,7 @@ def render_index(sess, seasons, whitelist_note):
      <strong>{format(tot_h, ',')}</strong> 汉字 ·
      决策点 {sum(x['n_decisions'] for x in sess)} 条 ·
      骰点 {sum(x['n_dice'] for x in sess)} 条 ·
+     {('原始记录 <a href="dice.html"><strong>%s</strong> 条检定</a> ·' % format(DICE['total']['checks'], ',')) if DICE else ''}
      <a href="players.html"><strong>{PLAYER_COUNT or '—'}</strong> 位玩家</a></p>
   <p class="muted">{html.escape(whitelist_note)}</p>
 </header>
@@ -721,7 +859,9 @@ def render_index(sess, seasons, whitelist_note):
 <li>第六季：已按上游考证裁掉 2021-07-24 之前的他团内容</li>
 <li>第八季：两处缺场次</li>
 <li>九上／九下：相隔两年，不是连续接续</li>
-<li>第七季起：大量检定只留 <code>ra 技能 目标值</code>、无出目，故部分场次骰点栏无法判定成败</li></ul>
+<li>第七季起：部分季志只抄了 KP 敲的 <code>ra 技能 目标值</code>、没抄机器人回的那行成败，
+    所以季志里的「骰点」条数偏少——<b>不是没有出目</b>。已按原始记录逐条复核，
+    全 16 团共 <a href="dice.html">4,418 条检定</a>，其中 2,184 条带机器人原文的成败。</li></ul>
 </section>
 </article>"""
 
@@ -754,6 +894,15 @@ def main():
     by_name = {s["name"]: s for s in seasons}
     n = 0
 
+    # 骰点复核（由 tools/import_dice.py 生成；缺文件就不出这一页，不阻断构建）
+    global DICE
+    try:
+        DICE = json.load(io.open(os.path.join(TRPG_SRC, "dice_recovery.json"),
+                                 encoding="utf-8"))
+    except Exception as e:      # noqa: BLE001
+        print("[WARN] 骰点复核数据跳过：%s" % e)
+        DICE = None
+
     # 各页
     for s in seasons:
         mine = [x for x in sess if x["season"] == s["name"]]
@@ -778,6 +927,17 @@ def main():
     except Exception as e:      # noqa: BLE001
         print("[WARN] 玩家名册跳过：%s" % e)
         pdoc = None
+    if DICE:
+        n += write_if_changed(os.path.join(OUT, "dice.html"),
+                              page("骰点复核", render_dice(DICE), rel=""))
+        src_csv = os.path.join(TRPG_SRC, "dice-checks.csv")
+        if os.path.exists(src_csv):
+            raw = open(src_csv, "rb").read()
+            dst = os.path.join(OUT, "assets", "dice-checks.csv")
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            if (not os.path.exists(dst)) or open(dst, "rb").read() != raw:
+                open(dst, "wb").write(raw)
+                print("  骰点 CSV 已写出（%.0f KB）" % (len(raw) / 1024))
     n += write_if_changed(os.path.join(OUT, "index.html"),
                           page("跑团首页", render_index(sess, seasons, note), rel=""))
 
