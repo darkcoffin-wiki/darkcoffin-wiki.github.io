@@ -107,6 +107,14 @@ def joint_index():
         tot = sum(v for k, v in (c["index"] or {}).items() if isinstance(v, int))
     except Exception:
         tot = 0
+    # 骰点复核（tools/import_dice.py 生成）：联合首页也报一下全量检定数
+    try:
+        dr = json.load(io.open(os.path.join(W, "trpg-data", "dice_recovery.json"),
+                               encoding="utf-8"))
+        trpg["dice"] = dr["total"]["checks"]
+        trpg["dice_tagged"] = dr["total"]["tagged"]
+    except Exception:
+        pass
     lore = {}
     try:
         ld = json.load(io.open(os.path.join(W, "lore-data", "doc.json"),
@@ -217,11 +225,13 @@ def joint_index():
 
   <a class="station-card" href="trpg/index.html">
     <h2>跑团站</h2>
-    <p class="sum">跑团剧情志：场次志与季志，按<strong>主线 / 短团 / 场次 / 现实时间</strong>整理。</p>
+    <p class="sum">跑团剧情志：场次志与季志，按<strong>主线 / 短团 / 场次 / 现实时间</strong>整理，
+       另附<strong>骰点复核</strong>（从原始记录里把出目逐条捞回来）。</p>
     <ul class="nums">
       <li><b>{trpg.get('seasons', '—')}</b> 季</li>
       <li><b>{trpg.get('sessions', '—')}</b> 场</li>
       <li>{format(tot, ',') if tot else '—'} 汉字</li>
+      <li><b>{format(trpg.get('dice', 0), ',')}</b> 条检定</li>
     </ul>
     <span class="enter">进入跑团站 →</span>
   </a>

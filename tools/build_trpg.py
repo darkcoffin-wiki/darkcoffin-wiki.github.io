@@ -799,16 +799,23 @@ def render_index(sess, seasons, whitelist_note):
         ov = s.get("overview") or {}
         comp = ov.get("完整度", "")
         warn = "" if comp.startswith("**完整**") or comp.startswith("完整") else " warn"
+        rec = (DICE or {}).get("by_season", {}).get(s["name"])
+        if rec:
+            dice_line = ('骰点 <a href="dice.html">%s 条</a>%s'
+                         % (format(rec["checks"], ","),
+                            "（净版曾漏收）" if rec["a_format_victim"] else ""))
+        else:
+            dice_line = "骰点 %s 条" % format(sum(x["n_dice"] for x in items), ",")
         return ('<a class="season-card%s" href="season/%s.html">'
                 '<h3>%s</h3>'
                 '<p class="mono">%s</p>'
-                '<p class="muted">%d 场 · %s 汉字 · 伏笔 %d 条</p>'
+                '<p class="muted">%d 场 · %s 汉字 · 伏笔 %d 条 · %s</p>'
                 '<p class="comp">%s</p></a>'
                 % (warn, season_slug(s["name"]),
                    html.escape(group_label(s["name"])),
                    html.escape(ov.get("现实时间", "—")[:46]),
                    len(items), format(sum(x["hanzi"] for x in items), ","),
-                   sum(len(x["hooks"]) for x in items),
+                   sum(len(x["hooks"]) for x in items), dice_line,
                    md(comp[:150]).replace("<p>", "").replace("</p>", "") if comp else "—"))
 
     # 主线 12 季（作者指定顺序）
@@ -855,6 +862,8 @@ def render_index(sess, seasons, whitelist_note):
   <li>先看 <strong>季志</strong>——本季概览、场次索引、季摘要、登场人物、势力动态、骰点统计、伏笔汇总。</li>
   <li>需要细节再翻同季的 <strong>场次卡</strong>——一场一张卡，12 个字段。</li>
   <li>按现实时间浏览用 <a href="timeline.html">时间轴</a>。</li>
+  <li>骰点想核原始记录 → <a href="dice.html">骰点复核</a>：全 16 团 4,418 条检定，
+      其中 2,184 条带机器人原文的成败；季志里的「骰点 N 条」是净版口径，两者不可直接加减。</li>
   <li>名词（人物／组织／地名）会链到 <a href="../huaxu/index.html">花絮站</a> 的对应标签页。</li>
 </ol></section>
 <section><h2>已知缺口</h2>
