@@ -537,6 +537,13 @@ def render_session(s, i, sess, seasons_by_name):
                ("（季志标了「未记」，但原始记录里确实有这些检定——净版只抄了 <code>ra</code> 指令）"
                 if s["n_dice"] == 0 else
                 "（季志的骰点栏是净版口径，可能少列）") if s["n_dice"] < _n_rec else ""))
+    elif _season_rec:
+        # 复核表里没有这一场的桶：中点切分没把检定归到这里
+        _rec_html = (
+            '<p class="dice-rec-line muted">原始记录里没有归到本场的检定%s'
+            '　<a href="../dice.html">骰点复核</a></p>'
+            % ("（季志的骰点栏为空，与复核结果一致）" if s["n_dice"] == 0 else
+               "（季志列了 %d 条，可能来自准正式记录或归位偏差）" % s["n_dice"]))
     return f"""<article class="sess-page">
 <nav class="crumbs"><a href="../index.html">跑团首页</a> ·
   <a href="../season/{season_slug(s['season'])}.html">{html.escape(group_label(s['season']))}</a> ·
