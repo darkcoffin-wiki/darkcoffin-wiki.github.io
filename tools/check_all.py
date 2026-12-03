@@ -120,6 +120,25 @@ def main():
         sample = [(k, v[:4]) for k, v in list(bad.items())[:4]]
         errs.append("死链：%d 个页面有无法解析的 href，例：%s" % (len(bad), sample))
 
+    # 3.1) 嵌套锚点：<a> 里再放 <a> —— 浏览器会提前闭合外层，
+    #      整张卡/整行会被拆开（2026-12-04 季卡就是这么被拆成三块的）。
+    A_TAG = re.compile(r"<a\b[^>]*>|</a>")
+    nested = []
+    for p in pages:
+        txt = io.open(p, encoding="utf-8").read()
+        depth = 0
+        for m in A_TAG.finditer(txt):
+            if m.group(0).startswith("</"):
+                depth = max(0, depth - 1)
+            else:
+                depth += 1
+                if depth > 1:
+                    nested.append(os.path.relpath(p, DOCS))
+                    break
+    if nested:
+        errs.append("嵌套 <a>：%d 个页面（会把卡片拆开）例：%s"
+                    % (len(nested), nested[:4]))
+
     # 4) 联合首页
     jp = os.path.join(DOCS, "index.html")
     if not os.path.exists(jp):

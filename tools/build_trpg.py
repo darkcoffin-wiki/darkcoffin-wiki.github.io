@@ -801,7 +801,9 @@ def render_index(sess, seasons, whitelist_note):
         warn = "" if comp.startswith("**完整**") or comp.startswith("完整") else " warn"
         rec = (DICE or {}).get("by_season", {}).get(s["name"])
         if rec:
-            dice_line = ('骰点 <a href="dice.html">%s 条</a>%s'
+            # 注意：整张卡本身就是一个 <a>，这里**不能**再放链接（嵌套 <a> 会让浏览器
+            # 提前闭合外层卡片，把一张卡拆成三块）。骰点数只作文字，复核页另有入口。
+            dice_line = ('骰点 %s 条%s'
                          % (format(rec["checks"], ","),
                             "（净版曾漏收）" if rec["a_format_victim"] else ""))
         else:
