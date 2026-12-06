@@ -1,4 +1,5 @@
 /* 黑柩跑团 Wiki · 专有样式（共享样式见 ../assets/style.css） */
+.site-nav{flex-wrap:wrap;row-gap:.25rem}
 .nav-sep{width:1px;height:1.1em;background:var(--line);display:inline-block}
 .nav-other{color:var(--accent)}
 .hero{padding:1.6rem 0 .8rem}
@@ -107,6 +108,18 @@ li.tl-item.hide{display:none}
 .players-page .ali{color:var(--muted);font-size:.86em}
 .players-page table td{border-color:var(--line)}
 
+
+/* ── 首页「最近主打」 ── */
+.tr-feature{margin:1.4rem 0 .6rem}
+.tr-feature-card{display:block;padding:1.1rem 1.2rem;border-radius:14px;
+ border:1px solid var(--accent);background:var(--card);box-shadow:0 2px 14px rgba(0,0,0,.06)}
+.tr-feature-card:hover{text-decoration:none;border-color:var(--accent2)}
+.tr-feature-tag{display:inline-block;margin:0 0 .5rem;padding:.12rem .6rem;border-radius:99px;
+ background:var(--accent);color:#fff;font-size:.78rem;font-weight:700;letter-spacing:.06em}
+.tr-feature-card h2{font-size:1.28rem;margin:.15rem 0 .3rem;line-height:1.35;color:var(--fg)}
+.tr-feature-card .tr-sub{margin:.1rem 0 .35rem}
+.tr-feature-card .mono{font-size:.82rem;color:var(--muted)}
+.tr-feature-note{margin:.5rem 0 0;font-size:.84rem;color:var(--accent2)}
 
 /* ── 跑团记录（原文页） ── */
 .rec-meta{font-size:.86rem;margin:.2rem 0 .8rem}

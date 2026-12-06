@@ -289,7 +289,7 @@ def page(title, body, rel, extra_head="", body_class=""):
   <nav class="site-nav">
     <a href="{rel}index.html">本站首页</a>
     <a href="{rel}index.html#seasons">季志</a>
-    <a href="{rel}timeline.html">时间轴</a>
+    <a href="{rel}timeline.html">场次志</a>
     <a href="{rel}raw/index.html">跑团记录</a>
     <a href="{rel}players.html">玩家</a>
     <a href="{rel}dice.html">骰点</a>
@@ -612,8 +612,8 @@ def render_timeline(sess, seasons):
                       '<p class="muted">与主线分开的短团，现实时间靠后、与主季不重叠。</p>'
                       '%s</section>' % "".join(short_blocks))
     return """<article class="timeline-page">
-<nav class="crumbs"><a href="index.html">跑团首页</a> · 时间轴</nav>
-<h1>时间轴</h1>
+<nav class="crumbs"><a href="index.html">跑团首页</a> · 场次志</nav>
+<h1>场次志</h1>
 <p class="muted">按**现实时间**（跑团实际发生的时刻）排列，来自记录时间戳。
 游戏内时间在原作里有意模糊，故此处不作为主轴。短团另列一组，见页面末尾。</p>
 <div class="filters">
@@ -649,10 +649,10 @@ def render_players(doc):
     for p in ps:
         rows.append(
             '<tr id="p-%d"><td class="num mono">%d</td><td>%s</td>'
-            '<td class="mono">%s</td><td class="num mono">%s</td>'
+            '<td class="num mono">%s</td>'
             '<td class="num mono">%d</td><td class="mono">%s</td>'
             '<td class="mono">%s</td><td class="ali">%s</td></tr>'
-            % (p["no"], p["no"], nm(p["name"]), html.escape(p["qq"] or "—"),
+            % (p["no"], p["no"], nm(p["name"]),
                format(p["total"], ","), p["scenes"],
                html.escape(p["first"] or "—"), html.escape(p["last"] or "—"),
                "／".join(html.escape(a) for a in p["aliases"]) or "—"))
@@ -670,12 +670,11 @@ def render_players(doc):
     return f"""<article class="players-page">
 <nav class="crumbs"><a href="index.html">跑团首页</a> · 玩家名册</nav>
 <h1>玩家名册</h1>
-<p class="lede">共 <strong>{len(ps)}</strong> 人。一人一行；同一 QQ 的多个角色／别名已合并。
-活跃数＝该 QQ（无 QQ 者为该名字）在<strong>原始层＋口述层</strong>的发言条数，
-已去噪声与舞台。</p>
+<p class="lede">共 <strong>{len(ps)}</strong> 人。一人一行；同一玩家的多个角色／别名已合并。
+活跃数＝该玩家在<strong>原始层＋口述层</strong>的发言条数，已去噪声与舞台。</p>
 <p class="muted">第二、三季记录不全，那两季的数字只能当参考。名字能在花絮站查到的，会链到对应标签页。</p>
 <div class="tw"><table class="idx">
-<thead><tr><th class="num">#</th><th>玩家</th><th>QQ</th><th class="num">总计</th>
+<thead><tr><th class="num">#</th><th>玩家</th><th class="num">总计</th>
 <th class="num">实场</th><th>首次</th><th>末次</th><th>主要用名</th></tr></thead>
 <tbody>{''.join(rows)}</tbody>
 </table></div>
@@ -742,25 +741,9 @@ def render_dice(dice):
     return f"""<article class="dice-page">
 <nav class="crumbs"><a href="index.html">跑团首页</a> · 骰点复核</nav>
 <h1>骰点复核</h1>
-<p class="muted">全 16 个团 · {format(tot['checks'], ',')} 条检定 ·
-   带机器人原文成败 {format(tot['tagged'], ',')} 条 · 带目标值 {format(tot['with_target'], ',')} 条</p>
-
-<section class="card">
-  <h2 class="plain">一句话结论</h2>
-  <p>16 个团全都有出目，一条都不缺。此前看到的「骰点 0」「本场骰点记录未记」，
-     不是记录里没有骰子，而是<b>净版骰点记录只收了 KP 敲的 <code>ra</code> 指令，没抄机器人回的那一行结果</b>。</p>
-</section>
-
-<section>
-  <h2>根因：净版抓错了行</h2>
-  <p>机器人回执有几种形态，净版的取行规则只认其中一部分：</p>
-  <div class="tw"><table class="dice-sum"><thead><tr><th>形态</th><th>长什么样</th><th>净版收了？</th></tr></thead><tbody>
-    <tr><td>A 带技能＋成败</td><td><code>进行顺风车潜行检定：d100=42/50 常规成功</code></td><td class="bad">没收</td></tr>
-    <tr><td>B 裸骰 / 指令</td><td><code>[时间] KP：ra 潜行 50</code>、<code>掷骰：d100=11</code></td><td>收了</td></tr>
-    <tr><td>C 掷骰＋技能名</td><td><code>Apollo·Green掷骰 观察50: D100=48</code></td><td>收了</td></tr>
-  </tbody></table></div>
-  <p>A 形态只出现在四个团：<b>{victims}</b>——恰好就是被判定「没有出目」的那四个。</p>
-</section>
+<p class="lede">每一场里掷过的骰子都在这儿：全 16 团 <b>{format(tot['checks'], ',')}</b> 条检定，
+其中 <b>{format(tot['tagged'], ',')}</b> 条带机器人原文的成败、<b>{format(tot['with_target'], ',')}</b> 条带目标值。
+点团名可去对应季志。</p>
 
 <section>
   <h2>全团表</h2>
@@ -842,6 +825,21 @@ def render_index(sess, seasons, whitelist_note):
             '<div class="season-grid short-grid">%s</div></section>'
             % "".join(short_cards))
     tot_h = sum(x["hanzi"] for x in sess)
+    feat = ""
+    if RAW_INFO:
+        feat = (
+            '<section class="tr-feature"><a class="tr-feature-card" href="raw/index.html">'
+            '<p class="tr-feature-tag">最近主打</p>'
+            '<p class="tr-series mono">跑团记录 · %d 团 / %d 场</p>'
+            '<h2>他们当时到底是怎么说的</h2>'
+            '<p class="tr-sub">原始聊天记录按场整理成文：删时间戳、折叠桌外话，'
+            '每一场另附 C 档原文逐字。</p>'
+            '<p class="muted">%s 字 · %s 条 · 检定 %s 条全部逐条核对</p>'
+            '<p class="tr-feature-note">新增栏目 · 与季志、场次志平级，互不引用</p>'
+            '</a></section>'
+            % (RAW_INFO["books"], RAW_INFO["pages"], format(RAW_INFO["hanzi"], ","),
+               format(RAW_INFO["tiao"], ","), format(RAW_INFO["dice"], ",")))
+
     rec_block = ""
     if RAW_INFO:
         rec_block = (
@@ -874,6 +872,7 @@ def render_index(sess, seasons, whitelist_note):
   <p>{html.escape(SITE['disclaimer'])}　另：本站整理自跑团记录，
   <strong>未经作者逐条核对</strong>；原作设定冲突（作者自称「吃书」）一律照录，不代为圆说。</p>
 </section>
+{feat}
 <section id="seasons"><h2>主线</h2><div class="season-grid">{''.join(main_cards)}</div></section>
 {short_block}
 {rec_block}
@@ -881,7 +880,10 @@ def render_index(sess, seasons, whitelist_note):
 <ol class="howto">
   <li>先看 <strong>季志</strong>——本季概览、场次索引、季摘要、登场人物、势力动态、骰点统计、伏笔汇总。</li>
   <li>需要细节再翻同季的 <strong>场次卡</strong>——一场一张卡，12 个字段。</li>
-  <li>按现实时间浏览用 <a href="timeline.html">时间轴</a>。</li>
+  <li>想把 152 场按现实时间顺一遍，用 <a href="timeline.html"><strong>场次志</strong></a>（按季分组，逐场列时间与落点）。</li>
+  <li>想知道<strong>他们当时是怎么说的</strong>，去 <a href="raw/index.html"><strong>跑团记录</strong></a>：
+      每场一页读者版（删时间戳、折叠桌外话），另有 C 档原文逐字可对照。
+      它和季志、场次志是三种读法，互不引用。</li>
   <li>骰点想核原始记录 → <a href="dice.html">骰点复核</a>：全 16 团 4,418 条检定，
       其中 2,184 条带机器人原文的成败；季志里的「骰点 N 条」是净版口径，两者不可直接加减。</li>
   <li>名词（人物／组织／地名）会链到 <a href="../huaxu/index.html">花絮站</a> 的对应标签页。</li>
@@ -951,7 +953,7 @@ def main():
                                    render_session(s, i, sess, by_name), rel="../",
                                    body_class="session"))
     n += write_if_changed(os.path.join(OUT, "timeline.html"),
-                          page("时间轴", render_timeline(sess, seasons), rel=""))
+                          page("场次志", render_timeline(sess, seasons), rel=""))
     # 玩家名册（数据由 tools/parse_players.py 生成；缺文件就跳过，不阻断构建）
     global PLAYER_COUNT
     try:
@@ -967,6 +969,14 @@ def main():
     global RAW_INFO
     if trpg_raw.available():
         books, _by = trpg_raw.load()
+        # 按「玩家逐季活跃表」的顺序（作者 2026-12-07 指定；与季志卡片的季节顺序不同）
+        RAW_ORDER = ["第一季·星灯之谜", "第二季·星都陨落", "第三季·青都疑云",
+                     "第四季上·夜都曙光", "第四季下·夜都曙光", "第五季·青都大选",
+                     "第六季·血与火", "第七季·太阳照常升起", "第八季·人民万岁",
+                     "幕间季二·狂飙", "短团·重置版·星都陨落", "第九季上·阳谋",
+                     "第九季下·再聚", "短团·西沙", "短团·食龙则肥", "短团·竖棺"]
+        _pos = {n: i for i, n in enumerate(RAW_ORDER)}
+        books.sort(key=lambda b: (_pos.get(b["season"], 99), b["season"]))
         season_meta = {}
         for s in sess:
             season_meta.setdefault(s["season"], {})[s["no"]] = {
@@ -1000,6 +1010,8 @@ def main():
         n += write_if_changed(os.path.join(OUT, "raw", "index.html"),
                               page("跑团记录", trpg_raw.render_index(books, season_meta),
                                    rel="../", body_class="rec"))
+        n += write_if_changed(os.path.join(TRPG_SRC, "raw_stats.json"),
+                              json.dumps(RAW_INFO, ensure_ascii=False, indent=1) + "\n")
 
     if DICE:
         n += write_if_changed(os.path.join(OUT, "dice.html"),
@@ -1093,6 +1105,18 @@ def main():
 
 REC_CSS = """
 
+/* ── 首页「最近主打」 ── */
+.tr-feature{margin:1.4rem 0 .6rem}
+.tr-feature-card{display:block;padding:1.1rem 1.2rem;border-radius:14px;
+ border:1px solid var(--accent);background:var(--card);box-shadow:0 2px 14px rgba(0,0,0,.06)}
+.tr-feature-card:hover{text-decoration:none;border-color:var(--accent2)}
+.tr-feature-tag{display:inline-block;margin:0 0 .5rem;padding:.12rem .6rem;border-radius:99px;
+ background:var(--accent);color:#fff;font-size:.78rem;font-weight:700;letter-spacing:.06em}
+.tr-feature-card h2{font-size:1.28rem;margin:.15rem 0 .3rem;line-height:1.35;color:var(--fg)}
+.tr-feature-card .tr-sub{margin:.1rem 0 .35rem}
+.tr-feature-card .mono{font-size:.82rem;color:var(--muted)}
+.tr-feature-note{margin:.5rem 0 0;font-size:.84rem;color:var(--accent2)}
+
 /* ── 跑团记录（原文页） ── */
 .rec-meta{font-size:.86rem;margin:.2rem 0 .8rem}
 .rec-toc{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;
@@ -1132,6 +1156,7 @@ REC_CSS = """
 """
 
 TRPG_CSS = """/* 黑柩跑团 Wiki · 专有样式（共享样式见 ../assets/style.css） */
+.site-nav{flex-wrap:wrap;row-gap:.25rem}
 .nav-sep{width:1px;height:1.1em;background:var(--line);display:inline-block}
 .nav-other{color:var(--accent)}
 .hero{padding:1.6rem 0 .8rem}

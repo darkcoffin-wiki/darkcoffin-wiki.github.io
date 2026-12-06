@@ -107,6 +107,14 @@ def joint_index():
         tot = sum(v for k, v in (c["index"] or {}).items() if isinstance(v, int))
     except Exception:
         tot = 0
+    # 跑团记录（build_trpg 落盘）：原文场数与字数
+    try:
+        rs = json.load(io.open(os.path.join(W, "trpg-data", "raw_stats.json"),
+                               encoding="utf-8"))
+        trpg["raw_pages"] = rs.get("pages", 0)
+        trpg["raw_hanzi"] = rs.get("hanzi", 0)
+    except Exception:
+        pass
     # 骰点复核（tools/import_dice.py 生成）：联合首页也报一下全量检定数
     try:
         dr = json.load(io.open(os.path.join(W, "trpg-data", "dice_recovery.json"),
@@ -225,13 +233,14 @@ def joint_index():
 
   <a class="station-card" href="trpg/index.html">
     <h2>跑团站</h2>
-    <p class="sum">跑团剧情志：场次志与季志，按<strong>主线 / 短团 / 场次 / 现实时间</strong>整理，
-       另附<strong>骰点复核</strong>（从原始记录里把出目逐条捞回来）。</p>
+    <p class="sum">跑团剧情志：季志与场次志，按<strong>主线 / 短团 / 场次 / 现实时间</strong>整理；
+       另有<strong>跑团记录</strong>（原始聊天按场整理成文）与<strong>骰点复核</strong>（出目逐条捞回来）。</p>
     <ul class="nums">
       <li><b>{trpg.get('seasons', '—')}</b> 季</li>
       <li><b>{trpg.get('sessions', '—')}</b> 场</li>
       <li>{format(tot, ',') if tot else '—'} 汉字</li>
       <li><b>{format(trpg.get('dice', 0), ',')}</b> 条检定</li>
+      <li>另附<b>{trpg.get('raw_pages', 0)}</b> 场原文</li>
     </ul>
     <span class="enter">进入跑团站 →</span>
   </a>
