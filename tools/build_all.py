@@ -239,8 +239,7 @@ def joint_index():
       <li><b>{trpg.get('seasons', '—')}</b> 季</li>
       <li><b>{trpg.get('sessions', '—')}</b> 场</li>
       <li>{format(tot, ',') if tot else '—'} 汉字</li>
-      <li><b>{format(trpg.get('dice', 0), ',')}</b> 条检定</li>
-      <li>另附<b>{trpg.get('raw_pages', 0)}</b> 场原文</li>
+      <li>含原文</li>
     </ul>
     <span class="enter">进入跑团站 →</span>
   </a>
