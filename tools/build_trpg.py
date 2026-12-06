@@ -1143,13 +1143,17 @@ REC_CSS = """
  font-family:ui-monospace,Consolas,monospace;background:rgba(127,127,127,.06);
  border:1px solid var(--line);border-radius:10px;padding:.8rem;overflow-x:auto}
 .rec-legend{font-size:.85rem;color:var(--muted);margin:.6rem 0 1.4rem;line-height:2}
-.rec-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:.35rem}
-.rec-list li a{display:block;padding:.4rem .6rem;
+.rec-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(17.5rem,1fr));gap:.45rem}
+.rec-list li a{display:block;padding:.45rem .65rem;
  border:1px solid var(--line);border-radius:8px;background:var(--card)}
-.rec-h{display:flex;gap:.5rem;align-items:baseline;justify-content:space-between}
-.rec-sub{display:block;font-size:.8rem;margin-top:.15rem}
+.rec-h{display:flex;gap:.45rem;align-items:baseline}
+.rec-h b{white-space:nowrap}
+.rec-sec-n{font-size:.72rem;color:var(--muted);padding:.02rem .3rem;
+ border-radius:4px;background:rgba(127,127,127,.14);white-space:nowrap}
+.rec-rt{display:block;font-size:.76rem;color:var(--muted);margin-top:.1rem;
+ line-height:1.45;word-break:break-word}
+.rec-sub{display:block;font-size:.78rem;margin-top:.1rem}
 .rec-list li a:hover{border-color:var(--accent2)}
-.rec-rt{color:var(--muted);font-size:.78rem;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rec-book{margin:1.6rem 0}
 .rec-enter a{font-size:1.05rem}
 .rec-note{font-size:.85rem}

@@ -207,10 +207,13 @@ def render_index(books, season_meta):
             rt = clean_rt(meta.get("realtime") or "")
             rows.append(
                 '<li><a href="%s/%02d.html">'
-                '<span class="rec-h"><b>第 %d 场</b><span class="rec-rt">%s</span></span>'
-                '<span class="muted rec-sub">%s 字 · %s 条 · %d 节</span></a></li>'
-                % (slug, e["no"], e["no"], html.escape(rt),
-                   format(e["hanzi"], ","), format(e["tiao"], ","), e["secs"]))
+                '<span class="rec-h"><b>第 %d 场</b>%s</span>'
+                '<span class="rec-rt">%s</span>'
+                '<span class="muted rec-sub">%s 字 · %s 条</span></a></li>'
+                % (slug, e["no"], e["no"],
+                   ('<span class="rec-sec-n">%d 节</span>' % e["secs"]) if e["secs"] > 1 else "",
+                   html.escape(rt) if rt else "（时间未明）",
+                   format(e["hanzi"], ","), format(e["tiao"], ",")))
         blocks.append(
             '<section class="rec-book"><h2>%s</h2>'
             '<p class="muted">%d 场 · %s 字</p><ol class="rec-list">%s</ol></section>'
