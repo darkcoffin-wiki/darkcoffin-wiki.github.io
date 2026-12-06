@@ -30,34 +30,6 @@ SEC_RE = re.compile(r"^##\s+第\s*(\d+)\s*节\s*$")
 CH_RE = re.compile(r"^##\s+第\s*(\d+)\s*场\s*$")
 TAG_RE = re.compile(r"^【(场外|检定|骰)】(.*)$")
 SPEAK_RE = re.compile(r"^([^\s：:]{1,12})[：:]")
-PAREN_SPEAK = re.compile(r"^（([^）]{1,12})）\s*(.+)$")
-RAW_LINE = re.compile(r"^\[(\d{2}-\d{2} \d{2}:\d{2})\] ([^：]{1,30})：([\s\S]*)$")
-
-# 西沙、食龙两团：空调是**玩家**（角色「空调」），余烬才是 KP。
-# 发布包把两人都标成 KP，读者分不清；这里按原文账号还原（2026-12-07 作者反馈）。
-# 整理方改好规则后，这段可以整块删掉。
-KP_FIX_SEASONS = {"短团·西沙", "短团·食龙则肥"}
-KP_FIX_ACCOUNTS = ("海燕", "HBSF", "小星", "空调")
-_BRACKETS = (("（", "）"), ("(", ")"), ("【", "】"), ("「", "」"), ("“", "”"))
-
-
-def _norm_body(s):
-    s = s.strip()
-    for a, b in _BRACKETS:
-        if s.startswith(a) and s.endswith(b) and len(s) > len(a) + len(b):
-            s = s[len(a):-len(b)].strip()
-    return s
-
-
-def raw_speakers(raw_path):
-    idx = {}
-    if not raw_path or not os.path.exists(raw_path):
-        return idx
-    for line in io.open(raw_path, encoding="utf-8"):
-        m = RAW_LINE.match(line.rstrip("\n"))
-        if m:
-            idx.setdefault(_norm_body(m.group(3)), set()).add(m.group(2))
-    return idx
 
 
 _PN = None
@@ -146,45 +118,29 @@ def _is_player(name):
     return any(p.strip() in names for p in re.split(r"[／/]", cand) if p.strip())
 
 
-def _speaker(text, ctx=None):
-    """「名：内容」→ 玩家名标蓝；NPC／角色保持原样。
-
-    另处理两种发布包没覆盖的情况：
-    · 「（空调）内容」——玩家把名字写在括号里，原样输出会漏标；
-    · 西沙／食龙的 KP 行——空调本人被并入 KP，按原文账号还原成「空调」。
-    """
-    ctx = ctx or {}
+def _speaker(text):
+    """「名：内容」→ 玩家名标蓝；NPC／角色保持原样。"""
     m = SPEAK_RE.match(text)
-    if m:
-        name, rest = m.group(1), text[m.end():]
-        if name == "KP" and ctx.get("fix_kp") and ctx.get("raw"):
-            cands = ctx["raw"].get(_norm_body(rest))
-            if cands and len(cands) == 1 and any(k in next(iter(cands)) for k in KP_FIX_ACCOUNTS):
-                return '<span class="rl-pn">空调</span>：%s' % html.escape(rest)
-        if _is_player(name):
-            return '<span class="rl-pn">%s</span>：%s' % (html.escape(name), html.escape(rest))
+    if not m:
         return html.escape(text)
-    m = PAREN_SPEAK.match(text)
-    if m and _is_player(m.group(1)):
-        return ('<span class="rl-pn">%s</span>：%s'
-                % (html.escape(m.group(1)), html.escape(m.group(2))))
+    name, rest = m.group(1), text[m.end():]
+    if _is_player(name):
+        return '<span class="rl-pn">%s</span>：%s' % (html.escape(name), html.escape(rest))
     return html.escape(text)
 
 
-def _para(text, ctx=None):
+def _para(text):
     """一行正文 → <p>，【场外】/【检定】/【骰】 加降权 class，玩家名标蓝。"""
     m = TAG_RE.match(text)
     if m:
         cls = TAG_CLASS[m.group(1)]
         return '<p class="rl %s"><span class="rl-tag">%s</span>%s</p>' % (
-            cls, m.group(1), _speaker(m.group(2), ctx))
-    return '<p class="rl">%s</p>' % _speaker(text, ctx)
+            cls, m.group(1), _speaker(m.group(2)))
+    return '<p class="rl">%s</p>' % _speaker(text)
 
 
-def render_view(md, season=None, raw_path=None):
+def render_view(md):
     """把 view.md 渲染成正文 HTML（跳过页头 `## 第 N 场`）。"""
-    ctx = {"raw": raw_speakers(raw_path) if season in KP_FIX_SEASONS else None,
-           "fix_kp": season in KP_FIX_SEASONS}
     out = []
     in_det = False
     seen_head = False
@@ -211,7 +167,7 @@ def render_view(md, season=None, raw_path=None):
             seen_head = True          # 页头，已有 h1，跳过
             continue
         seen_head = True
-        out.append(_para(s, ctx))
+        out.append(_para(s))
     return "\n".join(out)
 
 
@@ -236,7 +192,7 @@ def _chapter_nav(book, entry, prev, nxt, *, raw=False):
 def render_page(book, entry, sess, prev, nxt, season_label):
     """读者版页面 body。sess = sessions.json 里对应的场次（补现实时间）。"""
     md = io.open(entry["view"], encoding="utf-8").read()
-    body = render_view(md, season_label, entry.get("raw"))
+    body = render_view(md)
     realtime = (sess or {}).get("fields", {}).get("realtime", "")
     rt = clean_rt(realtime)
     meta = "第 %d 场" % entry["no"]
