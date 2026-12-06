@@ -34,6 +34,7 @@ except Exception:
     pass
 import common  # noqa: E402
 import numbering as NB  # noqa: E402
+import trpg_raw  # noqa: E402
 
 W = common.W
 TRPG_SRC = os.path.join(W, "trpg-data")
@@ -237,6 +238,7 @@ def crosslink(escaped_html, _keys):
 SLUGS = {}
 PLAYER_COUNT = 0        # main() 里按 data/players.json 填；首页 hero 用它
 DICE = None             # main() 里按 trpg-data/dice_recovery.json 填；骰点复核用
+RAW_INFO = None         # main() 里按发布包填；首页与导航用
 XLINK_REL = "../../"   # 从 session/ 或 season/ 回到站点根
 
 # 只有起始时间戳、无法标记结束时间的场次，统一加这句标注（改这里即可换措辞）
@@ -288,6 +290,7 @@ def page(title, body, rel, extra_head="", body_class=""):
     <a href="{rel}index.html">本站首页</a>
     <a href="{rel}index.html#seasons">季志</a>
     <a href="{rel}timeline.html">时间轴</a>
+    <a href="{rel}raw/index.html">跑团记录</a>
     <a href="{rel}players.html">玩家</a>
     <a href="{rel}dice.html">骰点</a>
     <span class="nav-sep"></span>
@@ -839,6 +842,20 @@ def render_index(sess, seasons, whitelist_note):
             '<div class="season-grid short-grid">%s</div></section>'
             % "".join(short_cards))
     tot_h = sum(x["hanzi"] for x in sess)
+    rec_block = ""
+    if RAW_INFO:
+        rec_block = (
+            '<section id="records"><h2>跑团记录</h2>'
+            '<p class="muted">把原始聊天记录按场整理成文：删时间戳、折叠桌外话，'
+            '每场另附 C 档原文逐字。<b>与季志、场次志平级</b>——它们是两类读物，不互相引用。</p>'
+            '<p class="rec-enter"><a href="raw/index.html"><b>进入跑团记录 →</b></a>'
+            '<span class="muted">%d 团 · %d 场 · %s 字 · %s 条</span></p>'
+            '<p class="muted rec-note">检定行来自原始记录的逐条复核（全站 %s 条，带原文成败 %s 条）；'
+            '「场外／检定／骰」三类行已做视觉降权，折叠块可展开。</p></section>'
+            % (RAW_INFO["books"], RAW_INFO["pages"], format(RAW_INFO["hanzi"], ","),
+               format(RAW_INFO["tiao"], ","),
+               format(RAW_INFO["dice"], ","), format(RAW_INFO["dice_tagged"], ",")))
+
     return f"""<article class="trpg-home">
 <header class="hero">
   <h1>黑柩跑团Wiki</h1>
@@ -859,6 +876,7 @@ def render_index(sess, seasons, whitelist_note):
 </section>
 <section id="seasons"><h2>主线</h2><div class="season-grid">{''.join(main_cards)}</div></section>
 {short_block}
+{rec_block}
 <section><h2>怎么读</h2>
 <ol class="howto">
   <li>先看 <strong>季志</strong>——本季概览、场次索引、季摘要、登场人物、势力动态、骰点统计、伏笔汇总。</li>
@@ -945,6 +963,44 @@ def main():
     except Exception as e:      # noqa: BLE001
         print("[WARN] 玩家名册跳过：%s" % e)
         pdoc = None
+    # ── 跑团记录（原文页树） ──
+    global RAW_INFO
+    if trpg_raw.available():
+        books, _by = trpg_raw.load()
+        season_meta = {}
+        for s in sess:
+            season_meta.setdefault(s["season"], {})[s["no"]] = {
+                "realtime": (s.get("fields") or {}).get("realtime", "")}
+        RAW_INFO = {
+            "books": len(books),
+            "pages": sum(len(b["场"]) for b in books),
+            "hanzi": sum(e["hanzi"] for b in books for e in b["场"]),
+            "tiao": sum(e["tiao"] for b in books for e in b["场"]),
+            "dice": (DICE or {}).get("total", {}).get("checks", 0),
+            "dice_tagged": (DICE or {}).get("total", {}).get("tagged", 0),
+        }
+        for b in books:
+            slug = common.slugify(b["season"])
+            chs = b["场"]
+            for i, e in enumerate(chs):
+                prev = chs[i - 1] if i else None
+                nxt = chs[i + 1] if i + 1 < len(chs) else None
+                rec = next((x for x in sess
+                            if x["season"] == b["season"] and x["no"] == e["no"]), None)
+                n += write_if_changed(
+                    os.path.join(OUT, "raw", slug, "%02d.html" % e["no"]),
+                    page("%s 第%d场 · 跑团记录" % (b["season"], e["no"]),
+                         trpg_raw.render_page(b, e, rec, prev, nxt, b["season"]),
+                         rel="../../", body_class="rec"))
+                n += write_if_changed(
+                    os.path.join(OUT, "raw", slug, "%02d-raw.html" % e["no"]),
+                    page("%s 第%d场 · 原文" % (b["season"], e["no"]),
+                         trpg_raw.render_raw_page(b, e, rec, prev, nxt, b["season"]),
+                         rel="../../", body_class="rec"))
+        n += write_if_changed(os.path.join(OUT, "raw", "index.html"),
+                              page("跑团记录", trpg_raw.render_index(books, season_meta),
+                                   rel="../", body_class="rec"))
+
     if DICE:
         n += write_if_changed(os.path.join(OUT, "dice.html"),
                               page("骰点复核", render_dice(DICE), rel=""))
@@ -1028,12 +1084,52 @@ def main():
                           json.dumps(search, ensure_ascii=False))
 
     # 跑团特有的样式（共享 style.css 由 build_site 写在 docs/assets/）
-    n += write_if_changed(os.path.join(OUT, "assets", "trpg.css"), TRPG_CSS)
+    n += write_if_changed(os.path.join(OUT, "assets", "trpg.css"), TRPG_CSS + REC_CSS)
 
     print(json.dumps({"station": "trpg", "written": n, "seasons": len(seasons),
                       "sessions": len(sess), "crosslink": note},
                      ensure_ascii=False))
 
+
+REC_CSS = """
+
+/* ── 跑团记录（原文页） ── */
+.rec-meta{font-size:.86rem;margin:.2rem 0 .8rem}
+.rec-toc{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;
+ font-size:.85rem;margin:.8rem 0 1.2rem;padding:.5rem .7rem;
+ background:var(--card);border:1px solid var(--line);border-radius:10px}
+.rec-toc-h{color:var(--muted);margin-right:.3rem}
+.rec-toc a{padding:.05rem .4rem;border-radius:6px;background:rgba(127,127,127,.12)}
+.rec-sec{margin:1.6rem 0 .6rem;padding-bottom:.25rem;border-bottom:1px solid var(--line);
+ font-size:1rem;color:var(--muted);font-weight:600}
+.rec-fold{border:1px dashed var(--line);border-radius:10px;padding:.35rem .7rem;
+ margin:.7rem 0;background:rgba(127,127,127,.05)}
+.rec-fold>summary{cursor:pointer;color:var(--muted);font-size:.85rem;padding:.15rem 0}
+.rec-fold[open]>summary{margin-bottom:.3rem}
+.rl{margin:.3rem 0;line-height:1.75;word-break:break-word}
+.rl-tag{display:inline-block;font-size:.7rem;padding:.05rem .3rem;margin-right:.35rem;
+ border-radius:4px;background:rgba(127,127,127,.18);color:var(--muted);vertical-align:.1em}
+.rl-ooc{color:var(--muted);font-size:.92rem}
+.rl-check{font-size:.92rem}
+.rl-dice{color:var(--muted);font-size:.85rem;font-family:ui-monospace,Consolas,monospace}
+.rec-nav .pn.switch{background:rgba(127,127,127,.12)}
+.rec-rawbox{margin:1rem 0}
+.rec-rawbox>summary{cursor:pointer;color:var(--muted)}
+.rawtext{white-space:pre-wrap;word-break:break-word;font-size:.84rem;line-height:1.6;
+ font-family:ui-monospace,Consolas,monospace;background:rgba(127,127,127,.06);
+ border:1px solid var(--line);border-radius:10px;padding:.8rem;overflow-x:auto}
+.rec-legend{font-size:.85rem;color:var(--muted);margin:.6rem 0 1.4rem;line-height:2}
+.rec-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:.35rem}
+.rec-list li a{display:block;padding:.4rem .6rem;
+ border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.rec-h{display:flex;gap:.5rem;align-items:baseline;justify-content:space-between}
+.rec-sub{display:block;font-size:.8rem;margin-top:.15rem}
+.rec-list li a:hover{border-color:var(--accent2)}
+.rec-rt{color:var(--muted);font-size:.78rem;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-book{margin:1.6rem 0}
+.rec-enter a{font-size:1.05rem}
+.rec-note{font-size:.85rem}
+"""
 
 TRPG_CSS = """/* 黑柩跑团 Wiki · 专有样式（共享样式见 ../assets/style.css） */
 .nav-sep{width:1px;height:1.1em;background:var(--line);display:inline-block}

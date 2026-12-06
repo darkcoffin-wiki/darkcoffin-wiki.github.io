@@ -106,3 +106,41 @@ li.tl-item.hide{display:none}
 .players-page td.mono{white-space:nowrap}   /* 日期/QQ 不许折行，否则 2019-10-02 会断成两截 */
 .players-page .ali{color:var(--muted);font-size:.86em}
 .players-page table td{border-color:var(--line)}
+
+
+/* ── 跑团记录（原文页） ── */
+.rec-meta{font-size:.86rem;margin:.2rem 0 .8rem}
+.rec-toc{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;
+ font-size:.85rem;margin:.8rem 0 1.2rem;padding:.5rem .7rem;
+ background:var(--card);border:1px solid var(--line);border-radius:10px}
+.rec-toc-h{color:var(--muted);margin-right:.3rem}
+.rec-toc a{padding:.05rem .4rem;border-radius:6px;background:rgba(127,127,127,.12)}
+.rec-sec{margin:1.6rem 0 .6rem;padding-bottom:.25rem;border-bottom:1px solid var(--line);
+ font-size:1rem;color:var(--muted);font-weight:600}
+.rec-fold{border:1px dashed var(--line);border-radius:10px;padding:.35rem .7rem;
+ margin:.7rem 0;background:rgba(127,127,127,.05)}
+.rec-fold>summary{cursor:pointer;color:var(--muted);font-size:.85rem;padding:.15rem 0}
+.rec-fold[open]>summary{margin-bottom:.3rem}
+.rl{margin:.3rem 0;line-height:1.75;word-break:break-word}
+.rl-tag{display:inline-block;font-size:.7rem;padding:.05rem .3rem;margin-right:.35rem;
+ border-radius:4px;background:rgba(127,127,127,.18);color:var(--muted);vertical-align:.1em}
+.rl-ooc{color:var(--muted);font-size:.92rem}
+.rl-check{font-size:.92rem}
+.rl-dice{color:var(--muted);font-size:.85rem;font-family:ui-monospace,Consolas,monospace}
+.rec-nav .pn.switch{background:rgba(127,127,127,.12)}
+.rec-rawbox{margin:1rem 0}
+.rec-rawbox>summary{cursor:pointer;color:var(--muted)}
+.rawtext{white-space:pre-wrap;word-break:break-word;font-size:.84rem;line-height:1.6;
+ font-family:ui-monospace,Consolas,monospace;background:rgba(127,127,127,.06);
+ border:1px solid var(--line);border-radius:10px;padding:.8rem;overflow-x:auto}
+.rec-legend{font-size:.85rem;color:var(--muted);margin:.6rem 0 1.4rem;line-height:2}
+.rec-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:.35rem}
+.rec-list li a{display:block;padding:.4rem .6rem;
+ border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.rec-h{display:flex;gap:.5rem;align-items:baseline;justify-content:space-between}
+.rec-sub{display:block;font-size:.8rem;margin-top:.15rem}
+.rec-list li a:hover{border-color:var(--accent2)}
+.rec-rt{color:var(--muted);font-size:.78rem;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-book{margin:1.6rem 0}
+.rec-enter a{font-size:1.05rem}
+.rec-note{font-size:.85rem}
