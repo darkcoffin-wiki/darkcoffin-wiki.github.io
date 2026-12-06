@@ -200,7 +200,7 @@ def load_whitelist():
     except Exception as ex:
         MATCHERS = []
         return "（匹配器加载失败：%s）" % ex
-    return "已启用：白名单 %d 个标签、%d 条写法" % (len(WHITELIST), len(MATCHERS))
+    return "文中的名词会自动链到花絮站的对应标签页"
 
 
 def crosslink(escaped_html, _keys):
@@ -427,9 +427,9 @@ def render_season(s, sess_of_season, all_sess):
     _rec = (DICE or {}).get("by_season", {}).get(s["name"])
     _rec_html = ""
     if _rec:
-        _victim = ("<br>净版骰点记录<b>只收了 <code>ra</code> 指令、没抄机器人的回执</b>"
-                   "（A 形态整批漏收），所以季志里的骰点条数明显偏少。"
-                   "<b>季志正文若写着「本场骰点记录未记」，那是净版口径，按原始记录不成立。</b>"
+        _victim = ("<br>季志里的骰点栏<b>只收了 KP 发出的指令、没抄骰子回的那行结果</b>，"
+                   "所以条数明显偏少。<b>季志正文若写着「本场骰点记录未记」，"
+                   "按原始记录并不成立。</b>"
                    ) if _rec["a_format_victim"] else ""
         _rec_html = (
             '<section class="card dice-rec"><h2 class="plain">骰点（原始记录复核）</h2>'
@@ -537,16 +537,16 @@ def render_session(s, i, sess, seasons_by_name):
             '<p class="dice-rec-line">原始记录里本场有 <b>%d</b> 条检定%s'
             '　<a href="../dice.html">骰点复核</a></p>'
             % (_n_rec,
-               ("（季志标了「未记」，但原始记录里确实有这些检定——净版只抄了 <code>ra</code> 指令）"
+               ("（季志标了「未记」，但原始记录里确实有这些检定——季志只抄了 KP 发出的指令）"
                 if s["n_dice"] == 0 else
-                "（季志的骰点栏是净版口径，可能少列）") if s["n_dice"] < _n_rec else ""))
+                "（季志的骰点栏只收了指令，可能少列）") if s["n_dice"] < _n_rec else ""))
     elif _season_rec:
         # 复核表里没有这一场的桶：中点切分没把检定归到这里
         _rec_html = (
             '<p class="dice-rec-line muted">原始记录里没有归到本场的检定%s'
             '　<a href="../dice.html">骰点复核</a></p>'
             % ("（季志的骰点栏为空，与复核结果一致）" if s["n_dice"] == 0 else
-               "（季志列了 %d 条，可能来自准正式记录或归位偏差）" % s["n_dice"]))
+               "（季志列了 %d 条，复核时没在这段记录里找到对应条目）" % s["n_dice"]))
     return f"""<article class="sess-page">
 <nav class="crumbs"><a href="../index.html">跑团首页</a> ·
   <a href="../season/{season_slug(s['season'])}.html">{html.escape(group_label(s['season']))}</a> ·
@@ -671,7 +671,7 @@ def render_players(doc):
 <nav class="crumbs"><a href="index.html">跑团首页</a> · 玩家名册</nav>
 <h1>玩家名册</h1>
 <p class="lede">共 <strong>{len(ps)}</strong> 人。一人一行；同一玩家的多个角色／别名已合并。
-活跃数＝该玩家在<strong>原始层＋口述层</strong>的发言条数，已去噪声与舞台。</p>
+活跃数＝该玩家在记录里的发言条数（不含表情、系统提示和场景指令）。</p>
 <p class="muted">第二、三季记录不全，那两季的数字只能当参考。名字能在花絮站查到的，会链到对应标签页。</p>
 <div class="tw"><table class="idx">
 <thead><tr><th class="num">#</th><th>玩家</th><th class="num">总计</th>
@@ -725,8 +725,8 @@ def render_dice(dice):
         # 第七季有一个「0」桶：归位时落在第 1 场起点之前，站上没有「第 0 场」这张卡
         def _row(no, n):
             if no < 1:
-                return ('<tr><td>场前（未归场）</td><td class="mono">%d</td>'
-                        '<td class="muted">归位落在第 1 场起点之前</td></tr>' % n)
+                return ('<tr><td>场前（没分到场）</td><td class="mono">%d</td>'
+                        '<td class="muted">落在第 1 场开始之前</td></tr>' % n)
             return ('<tr><td>第 %d 场</td><td class="mono">%d</td>'
                     '<td><a href="session/%s.html">看场次卡</a></td></tr>'
                     % (no, n, session_slug({"season": name, "no": no})))
@@ -755,8 +755,8 @@ def render_dice(dice):
 
 <section>
   <h2>按场明细</h2>
-  <p class="muted">场次归位用的是「中点切分」（每场起点到下一场起点之间归本场），不是原文标注的场次起止；
-     单条时间戳或「次日」写法的场次，归位误差最大半小时。</p>
+  <p class="muted">每一场按时间归到最近的一场（从本场开始到下一场开始之间都算本场），不是原文标注的起止；
+     只有单条时间戳或写「次日」的场次，最多可能差半小时。</p>
   {"".join(sess_blocks)}
 </section>
 
@@ -767,7 +767,7 @@ def render_dice(dice):
     <li>第三季 35/81 条无目标值（原文写「由于80」「由于困难聆听 30」这类），无法判成败。</li>
     <li>技能名带人名：<code>侦查</code>／<code>鸣侦查</code>／<code>小智侦查</code> 混用，按技能统计前要先剥人名前缀。</li>
     <li>准正式记录合集是另一层材料，没有并进来，避免与原始记录重复计数。</li>
-    <li>「季志」里的骰点条数是<b>净版口径</b>（按季志列出的骰点行数），与本页的「检定条数」不是同一把尺，两者不可直接加减。</li>
+    <li>「季志」里的骰点条数是按季志正文列出的行数算的（只收了 KP 发出的指令），与本页的「检定条数」不是同一把尺，不可直接加减。</li>
   </ul>
 </section>
 
@@ -791,7 +791,7 @@ def render_index(sess, seasons, whitelist_note):
             # 提前闭合外层卡片，把一张卡拆成三块）。骰点数只作文字，复核页另有入口。
             dice_line = ('骰点 %s 条%s'
                          % (format(rec["checks"], ","),
-                            "（净版曾漏收）" if rec["a_format_victim"] else ""))
+                            "（旧稿曾漏收）" if rec["a_format_victim"] else ""))
         else:
             dice_line = "骰点 %s 条" % format(sum(x["n_dice"] for x in items), ",")
         return ('<a class="season-card%s" href="season/%s.html">'
@@ -833,7 +833,7 @@ def render_index(sess, seasons, whitelist_note):
             '<p class="tr-series mono">跑团记录 · %d 团 / %d 场</p>'
             '<h2>他们当时到底是怎么说的</h2>'
             '<p class="tr-sub">原始聊天记录按场整理成文：删时间戳、折叠桌外话，'
-            '每一场另附 C 档原文逐字。</p>'
+            '每一场另附逐字原文。</p>'
             '<p class="muted">%s 字 · %s 条 · 检定 %s 条全部逐条核对</p>'
             '<p class="tr-feature-note">新增栏目 · 与季志、场次志平级，互不引用</p>'
             '</a></section>'
@@ -845,11 +845,11 @@ def render_index(sess, seasons, whitelist_note):
         rec_block = (
             '<section id="records"><h2>跑团记录</h2>'
             '<p class="muted">把原始聊天记录按场整理成文：删时间戳、折叠桌外话，'
-            '每场另附 C 档原文逐字。<b>与季志、场次志平级</b>——它们是两类读物，不互相引用。</p>'
+            '每场另附逐字原文。<b>与季志、场次志平级</b>——它们是两类读物，不互相引用。</p>'
             '<p class="rec-enter"><a href="raw/index.html"><b>进入跑团记录 →</b></a>'
             '<span class="muted">%d 团 · %d 场 · %s 字 · %s 条</span></p>'
             '<p class="muted rec-note">检定行来自原始记录的逐条复核（全站 %s 条，带原文成败 %s 条）；'
-            '「场外／检定／骰」三类行已做视觉降权，折叠块可展开。</p></section>'
+            '桌外闲聊默认收起，骰子与检定行淡色显示。</p></section>'
             % (RAW_INFO["books"], RAW_INFO["pages"], format(RAW_INFO["hanzi"], ","),
                format(RAW_INFO["tiao"], ","),
                format(RAW_INFO["dice"], ","), format(RAW_INFO["dice_tagged"], ",")))
@@ -882,10 +882,10 @@ def render_index(sess, seasons, whitelist_note):
   <li>需要细节再翻同季的 <strong>场次卡</strong>——一场一张卡，12 个字段。</li>
   <li>想把 152 场按现实时间顺一遍，用 <a href="timeline.html"><strong>场次志</strong></a>（按季分组，逐场列时间与落点）。</li>
   <li>想知道<strong>他们当时是怎么说的</strong>，去 <a href="raw/index.html"><strong>跑团记录</strong></a>：
-      每场一页读者版（删时间戳、折叠桌外话），另有 C 档原文逐字可对照。
+      每场一页阅读版（删时间戳、把桌外闲聊收起来），另有逐字原文可对照。
       它和季志、场次志是三种读法，互不引用。</li>
   <li>骰点想核原始记录 → <a href="dice.html">骰点复核</a>：全 16 团 4,418 条检定，
-      其中 2,184 条带机器人原文的成败；季志里的「骰点 N 条」是净版口径，两者不可直接加减。</li>
+      其中 2,184 条带骰子给出的成败；季志里的「骰点 N 条」只算了指令，两者不可直接加减。</li>
   <li>名词（人物／组织／地名）会链到 <a href="../huaxu/index.html">花絮站</a> 的对应标签页。</li>
 </ol></section>
 <section><h2>已知缺口</h2>
@@ -897,7 +897,7 @@ def render_index(sess, seasons, whitelist_note):
 <li>第六季：已按上游考证裁掉 2021-07-24 之前的他团内容</li>
 <li>第八季：两处缺场次</li>
 <li>九上／九下：相隔两年，不是连续接续</li>
-<li>第七季起：部分季志只抄了 KP 敲的 <code>ra 技能 目标值</code>、没抄机器人回的那行成败，
+<li>第七季起：部分季志只抄了 KP 发出的指令、没抄骰子回的那行结果，
     所以季志里的「骰点」条数偏少——<b>不是没有出目</b>。已按原始记录逐条复核，
     全 16 团共 <a href="dice.html">4,418 条检定</a>，其中 2,184 条带机器人原文的成败。</li></ul>
 </section>

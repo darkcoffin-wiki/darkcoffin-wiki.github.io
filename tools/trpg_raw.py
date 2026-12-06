@@ -132,7 +132,7 @@ def _chapter_nav(book, entry, prev, nxt, *, raw=False):
         items.append('<a class="pn next" href="%02d%s.html">第 %d 场 →</a>'
                      % (nxt["no"], "-raw" if raw else "", nxt["no"]))
     if raw:
-        items.append('<a class="pn switch" href="%s.html">← 回到排版版</a>' % base)
+        items.append('<a class="pn switch" href="%s.html">← 回到阅读版</a>' % base)
     else:
         items.append('<a class="pn switch" href="%s-raw.html">查看原文 →</a>' % base)
     return '<nav class="pn-nav rec-nav">%s</nav>' % "".join(items)
@@ -182,7 +182,7 @@ def render_raw_page(book, entry, sess, prev, nxt, season_label):
 <nav class="crumbs"><a href="../../index.html">跑团首页</a> ·
   <a href="../index.html">跑团记录</a> · %s</nav>
 <h1>%s · 第 %d 场 <span class="muted">原文</span></h1>
-<p class="muted rec-meta">%sC 档原文逐字（带时间戳与原始账号名，未做改写）</p>
+<p class="muted rec-meta">%s原始记录逐字（带时间戳与原始账号名，未做改写）</p>
 <details class="rec-rawbox"><summary>展开原文（%s 字符）</summary>
 <pre class="rawtext">%s</pre></details>
 %s
@@ -223,11 +223,11 @@ def render_index(books, season_meta):
 <nav class="crumbs"><a href="../index.html">跑团首页</a> · 跑团记录</nav>
 <h1>跑团记录</h1>
 <p class="muted">原始记录按场整理成文：%d 团 · %d 场 · %s 字 · %s 条。
-　排版版删去时间戳、折叠桌外话；「查看原文」给 C 档逐字原样。</p>
+　「阅读版」删去时间戳、把桌外闲聊收起来；「查看原文」给逐字原样。</p>
 <div class="rec-legend">
   <span class="rl-tag">场外</span>桌外发言　
   <span class="rl-tag">检定</span>技能检定（技能 → 成败，括号内为出目/目标）　
-  <span class="rl-tag">骰</span>无技能名的裸掷骰
+  <span class="rl-tag">骰</span>没有技能名的掷骰（伤害、随机数）
 </div>
 %s
 </article>""" % (len(books), total_p, format(total_h, ","), format(total_c, ","), "".join(blocks))
