@@ -140,6 +140,7 @@ li.tl-item.hide{display:none}
 .rl-ooc{color:var(--muted);font-size:.92rem}
 .rl-check{font-size:.92rem}
 .rl-dice{color:var(--muted);font-size:.85rem;font-family:ui-monospace,Consolas,monospace}
+.rl-pn{color:#3f6fd1;font-weight:600}
 .rec-nav .pn.switch{background:rgba(127,127,127,.12)}
 .rec-rawbox{margin:1rem 0}
 .rec-rawbox>summary{cursor:pointer;color:var(--muted)}

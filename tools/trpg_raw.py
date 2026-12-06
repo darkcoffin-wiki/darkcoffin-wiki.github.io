@@ -16,6 +16,7 @@ import os
 import re
 
 PKG = r"E:\DSHwork\heijiu\_xx\发布包"
+W = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # wiki 根
 
 # 发布包目录名 → 站上的季名（其余同名）
 NAME_MAP = {
@@ -28,6 +29,33 @@ NAME_MAP = {
 SEC_RE = re.compile(r"^##\s+第\s*(\d+)\s*节\s*$")
 CH_RE = re.compile(r"^##\s+第\s*(\d+)\s*场\s*$")
 TAG_RE = re.compile(r"^【(场外|检定|骰)】(.*)$")
+SPEAK_RE = re.compile(r"^([^\s：:]{1,12})[：:]")
+_PN = None
+
+
+def player_names():
+    """玩家名集合（规范名＋别名，去掉括注；另加 KP）。
+
+    用于把「玩家」和「角色／NPC」区分开：名前缀命中这里就标蓝。
+    数据来自 data/players.json（37 人，与玩家名册同一份）。
+    """
+    global _PN
+    if _PN is not None:
+        return _PN
+    names = {"KP"}
+    try:
+        doc = json.load(io.open(os.path.join(W, "data", "players.json"), encoding="utf-8"))
+        for p in doc["players"]:
+            for n in [p["name"]] + list(p.get("aliases") or []):
+                n = re.sub(r"（.*?）", "", n).strip()
+                for part in re.split(r"[／/]", n):
+                    part = part.strip()
+                    if part:
+                        names.add(part)
+    except Exception:
+        pass
+    _PN = names
+    return _PN
 TAG_CLASS = {"场外": "rl-ooc", "检定": "rl-check", "骰": "rl-dice"}
 
 
@@ -78,14 +106,32 @@ def load():
     return books, by_season
 
 
+def _is_player(name):
+    """名字（含「泡泡／泡影」这种合并写法、带括注的写法）算不算玩家。"""
+    names = player_names()
+    cand = re.sub(r"（.*?）", "", name).strip()
+    if cand in names:
+        return True
+    return any(p.strip() in names for p in re.split(r"[／/]", cand) if p.strip())
+
+
+def _speaker(text):
+    """「名：内容」→ 名字标蓝；不认识的（NPC／角色）保持原样。"""
+    m = SPEAK_RE.match(text)
+    if m and _is_player(m.group(1)):
+        return ('<span class="rl-pn">%s</span>：%s'
+                % (html.escape(m.group(1)), html.escape(text[m.end():])))
+    return html.escape(text)
+
+
 def _para(text):
-    """一行正文 → <p>，【场外】/【检定】/【骰】 加降权 class。"""
+    """一行正文 → <p>，【场外】/【检定】/【骰】 加降权 class，玩家名标蓝。"""
     m = TAG_RE.match(text)
     if m:
         cls = TAG_CLASS[m.group(1)]
         return '<p class="rl %s"><span class="rl-tag">%s</span>%s</p>' % (
-            cls, m.group(1), html.escape(m.group(2)))
-    return '<p class="rl">%s</p>' % html.escape(text)
+            cls, m.group(1), _speaker(m.group(2)))
+    return '<p class="rl">%s</p>' % _speaker(text)
 
 
 def render_view(md):
@@ -160,7 +206,7 @@ def render_page(book, entry, sess, prev, nxt, season_label):
 </article>""" % (
         html.escape(season_label), html.escape(season_label), entry["no"],
         ("%s ｜ " % html.escape(rt)) if rt else "",
-        " · ".join(bits), "" if entry["secs"] else "",
+        " · ".join(bits) + ' · <span class="rl-pn">蓝字</span>为玩家', "" if entry["secs"] else "",
         _toc(body), body, _chapter_nav(book, entry, prev, nxt))
 
 
@@ -227,7 +273,8 @@ def render_index(books, season_meta):
 <div class="rec-legend">
   <span class="rl-tag">场外</span>桌外发言　
   <span class="rl-tag">检定</span>技能检定（技能 → 成败，括号内为出目/目标）　
-  <span class="rl-tag">骰</span>没有技能名的掷骰（伤害、随机数）
+  <span class="rl-tag">骰</span>没有技能名的掷骰（伤害、随机数）　
+  <span class="rl-pn">蓝色名字</span>是玩家（含 KP），黑字是角色／NPC
 </div>
 %s
 </article>""" % (len(books), total_p, format(total_h, ","), format(total_c, ","), "".join(blocks))
