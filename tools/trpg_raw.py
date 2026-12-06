@@ -30,6 +30,8 @@ SEC_RE = re.compile(r"^##\s+第\s*(\d+)\s*节\s*$")
 CH_RE = re.compile(r"^##\s+第\s*(\d+)\s*场\s*$")
 TAG_RE = re.compile(r"^【(场外|检定|骰)】(.*)$")
 SPEAK_RE = re.compile(r"^([^\s：:]{1,12})[：:]")
+
+
 _PN = None
 
 
@@ -42,7 +44,8 @@ def player_names():
     global _PN
     if _PN is not None:
         return _PN
-    names = {"KP"}
+    # 2026-12-07 跑团方明确：执行官、林登万都是真人玩家（不是 NPC）
+    names = {"KP", "执行官"}
     try:
         doc = json.load(io.open(os.path.join(W, "data", "players.json"), encoding="utf-8"))
         for p in doc["players"]:
@@ -116,11 +119,13 @@ def _is_player(name):
 
 
 def _speaker(text):
-    """「名：内容」→ 名字标蓝；不认识的（NPC／角色）保持原样。"""
+    """「名：内容」→ 玩家名标蓝；NPC／角色保持原样。"""
     m = SPEAK_RE.match(text)
-    if m and _is_player(m.group(1)):
-        return ('<span class="rl-pn">%s</span>：%s'
-                % (html.escape(m.group(1)), html.escape(text[m.end():])))
+    if not m:
+        return html.escape(text)
+    name, rest = m.group(1), text[m.end():]
+    if _is_player(name):
+        return '<span class="rl-pn">%s</span>：%s' % (html.escape(name), html.escape(rest))
     return html.escape(text)
 
 
