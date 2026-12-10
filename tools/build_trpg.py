@@ -748,6 +748,9 @@ def render_dice(dice):
 <section>
   <h2>全团表</h2>
   {table}
+  <p class="muted">本表的 <b>{format(tot['checks'], ',')}</b> 条，是逐条扫<strong>原始记录</strong>得到的行数。
+     第五季第 1～4 天只存在于准正式补录里（原始记录缺这一段），那一段的 58 条骰不在本表口径内，
+     所以<strong>跑团记录页面上的骰点合计是 4,482</strong>——两者不是一回事，别直接对减。</p>
   <p class="muted">「带原文成败」＝机器人自己在回执里写了成功／失败／大成功／大失败；
      「推算」＝只有出目与目标值，按 COC7 反推（≤目标 常规、≤目标/2 困难、≤目标/5 极难、1 大成功、100 大失败），
      <b>只能当参考，不要当原文引用</b>。</p>
@@ -777,6 +780,20 @@ def render_dice(dice):
      <a href="assets/dice-checks.csv" download>下载 dice-checks.csv</a>（约 380 KB，带 BOM，Excel 直接打开）</p>
 </section>
 </article>"""
+
+
+def _count_page_dice(books):
+    """跑团记录页面上的骰点行数（【检定】＋【骰】），含准正式补录。"""
+    n = 0
+    for b in books:
+        for e in b["场"]:
+            try:
+                for line in io.open(e["view"], encoding="utf-8"):
+                    if line.startswith("【检定】") or line.startswith("【骰】"):
+                        n += 1
+            except OSError:
+                pass
+    return n
 
 
 def render_index(sess, seasons, whitelist_note):
@@ -834,11 +851,11 @@ def render_index(sess, seasons, whitelist_note):
             '<h2>他们当时到底是怎么说的</h2>'
             '<p class="tr-sub">原始聊天记录按场整理成文：删时间戳、折叠桌外话，'
             '每一场另附逐字原文。</p>'
-            '<p class="muted">%s 字 · %s 条 · 检定 %s 条全部逐条核对</p>'
+            '<p class="muted">%s 字 · %s 条 · 骰点 %s 条（含五季补录）</p>'
             '<p class="tr-feature-note">新增栏目 · 与季志、场次志平级，互不引用</p>'
             '</a></section>'
             % (RAW_INFO["books"], RAW_INFO["pages"], format(RAW_INFO["hanzi"], ","),
-               format(RAW_INFO["tiao"], ","), format(RAW_INFO["dice"], ",")))
+               format(RAW_INFO["tiao"], ","), format(RAW_INFO.get("page_dice") or RAW_INFO["dice"], ",")))
 
     rec_block = ""
     if RAW_INFO:
@@ -849,10 +866,12 @@ def render_index(sess, seasons, whitelist_note):
             '<p class="rec-enter"><a href="raw/index.html"><b>进入跑团记录 →</b></a>'
             '<span class="muted">%d 团 · %d 场 · %s 字 · %s 条</span></p>'
             '<p class="muted rec-note">检定行来自原始记录的逐条复核（全站 %s 条，带原文成败 %s 条）；'
-            '桌外闲聊默认收起，骰子与检定行淡色显示。</p></section>'
+            '桌外闲聊默认收起，骰子与检定行淡色显示。CSV 复核 %s 条；另有 %s 条不在 CSV 口径里（五季准正式补录 58 条 + 西沙/九下 6 条无目标值的真骰）。</p></section>'
             % (RAW_INFO["books"], RAW_INFO["pages"], format(RAW_INFO["hanzi"], ","),
                format(RAW_INFO["tiao"], ","),
-               format(RAW_INFO["dice"], ","), format(RAW_INFO["dice_tagged"], ",")))
+               format(RAW_INFO["dice"], ","), format(RAW_INFO["dice_tagged"], ","),
+               format(RAW_INFO["dice"], ","),
+               format(max(0, (RAW_INFO.get("page_dice") or 0) - RAW_INFO["dice"]), ",")))
 
     return f"""<article class="trpg-home">
 <header class="hero">
@@ -987,6 +1006,7 @@ def main():
             "hanzi": sum(e["hanzi"] for b in books for e in b["场"]),
             "tiao": sum(e["tiao"] for b in books for e in b["场"]),
             "dice": (DICE or {}).get("total", {}).get("checks", 0),
+            "page_dice": _count_page_dice(books),
             "dice_tagged": (DICE or {}).get("total", {}).get("tagged", 0),
         }
         for b in books:
