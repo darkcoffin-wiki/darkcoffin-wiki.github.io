@@ -234,7 +234,7 @@ def render_raw_page(book, entry, sess, prev, nxt, season_label):
   <a href="../index.html">跑团记录</a> · %s</nav>
 <h1>%s · 第 %d 场 <span class="muted">原文</span></h1>
 <p class="muted rec-meta">%s原始记录逐字（带时间戳与原始账号名，未做改写）</p>
-<details class="rec-rawbox"><summary>展开原文（%s 字符）</summary>
+<details class="rec-rawbox" open><summary>原文（%s 字符）· 点标题可收起</summary>
 <pre class="rawtext">%s</pre></details>
 %s
 </article>""" % (
