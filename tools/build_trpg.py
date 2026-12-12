@@ -33,6 +33,7 @@ try:
 except Exception:
     pass
 import common  # noqa: E402
+import faces  # noqa: E402
 import numbering as NB  # noqa: E402
 import trpg_raw  # noqa: E402
 
@@ -1379,8 +1380,12 @@ def main():
     # 跑团特有的样式（共享 style.css 由 build_site 写在 docs/assets/）
     n += write_if_changed(os.path.join(OUT, "assets", "trpg.css"), TRPG_CSS + REC_CSS)
 
+    # 表情图（记录正文里的〔表情：X〕→ 真图）；只补缺，删站不删图
+    n_face = faces.sync_assets(os.path.join(OUT, "assets", "face"))
+
     print(json.dumps({"station": "trpg", "written": n, "seasons": len(seasons),
-                      "sessions": len(sess), "crosslink": note},
+                      "sessions": len(sess), "crosslink": note,
+                      "face_new": n_face, "face": dict(faces.stats)},
                      ensure_ascii=False))
 
 
@@ -1418,6 +1423,12 @@ REC_CSS = """
 .rl-check{font-size:.92rem}
 .rl-dice{color:var(--muted);font-size:.85rem;font-family:ui-monospace,Consolas,monospace}
 .rl-pn{color:#3f6fd1;font-weight:600}
+/* 正文里的表情：〔表情：X〕换成行内小图，整行的 【表情：X】 换成大图（tools/faces.py） */
+.rl img.rec-f{width:1.35em;height:1.35em;vertical-align:-.3em;margin:0 .06em;
+ object-fit:contain}
+.rl.rec-f-row{line-height:1.15;margin:.18rem 0}
+.rl img.rec-f-big{width:1.7em;height:1.7em;vertical-align:-.4em;margin:.08em 0;
+ object-fit:contain}
 .rec-nav .pn.switch{background:rgba(127,127,127,.12)}
 .rec-rawbox{margin:1rem 0}
 .rec-rawbox>summary{cursor:pointer;color:var(--muted)}

@@ -15,6 +15,8 @@ import json
 import os
 import re
 
+import faces
+
 PKG = r"E:\DSHwork\heijiu\_xx\发布包"
 W = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # wiki 根
 
@@ -119,18 +121,22 @@ def _is_player(name):
 
 
 def _speaker(text):
-    """「名：内容」→ 玩家名标蓝；NPC／角色保持原样。"""
+    """「名：内容」→ 玩家名标蓝；NPC／角色保持原样。表情标记顺手换成图。"""
     m = SPEAK_RE.match(text)
     if not m:
-        return html.escape(text)
+        return faces.inline(html.escape(text))
     name, rest = m.group(1), text[m.end():]
     if _is_player(name):
-        return '<span class="rl-pn">%s</span>：%s' % (html.escape(name), html.escape(rest))
-    return html.escape(text)
+        return '<span class="rl-pn">%s</span>：%s' % (
+            html.escape(name), faces.inline(html.escape(rest)))
+    return faces.inline(html.escape(text))
 
 
 def _para(text):
-    """一行正文 → <p>，【场外】/【检定】/【骰】 加降权 class，玩家名标蓝。"""
+    """一行正文 → <p>，【场外】/【检定】/【骰】 加降权 class，玩家名标蓝，表情换图。"""
+    img = faces.line_img(text)
+    if img:
+        return '<p class="rl rec-f-row">%s</p>' % img
     m = TAG_RE.match(text)
     if m:
         cls = TAG_CLASS[m.group(1)]

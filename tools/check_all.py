@@ -214,6 +214,20 @@ def main():
             if n_tl != len(sess):
                 errs.append("时间线「记录」入口 %d 个，应为 %d 个" % (n_tl, len(sess)))
 
+        # 3.2b) 记录页里的表情图必须真的存在（tools/faces.py 从本机 QQ 资源同步过来的）
+        face_ref = {}
+        for x in raw_pages:
+            txt = io.open(x, encoding="utf-8").read()
+            for f in re.findall(r'src="\.\./\.\./assets/face/([^"]+)"', txt):
+                face_ref[f] = face_ref.get(f, 0) + 1
+        face_dir = os.path.join(DOCS, "trpg", "assets", "face")
+        lost = [f for f in face_ref if not os.path.exists(os.path.join(face_dir, f))]
+        if lost:
+            errs.append("表情图缺失 %d 个（tools/faces.py 同步）例：%s"
+                        % (len(lost), lost[:4]))
+        if not face_ref:
+            warns.append("跑团站记录页没有任何表情图（表情接入可能没跑）")
+
     # 3.3) markdown 加粗不能在页面上露出字面量星号（trpg/raw/ 是逐字原文，豁免）
     leak = {}
     for p in pages:

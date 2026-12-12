@@ -212,6 +212,12 @@ li.tl-item.hide{display:none}
 .rl-check{font-size:.92rem}
 .rl-dice{color:var(--muted);font-size:.85rem;font-family:ui-monospace,Consolas,monospace}
 .rl-pn{color:#3f6fd1;font-weight:600}
+/* 正文里的表情：〔表情：X〕换成行内小图，整行的 【表情：X】 换成大图（tools/faces.py） */
+.rl img.rec-f{width:1.35em;height:1.35em;vertical-align:-.3em;margin:0 .06em;
+ object-fit:contain}
+.rl.rec-f-row{line-height:1.15;margin:.18rem 0}
+.rl img.rec-f-big{width:1.7em;height:1.7em;vertical-align:-.4em;margin:.08em 0;
+ object-fit:contain}
 .rec-nav .pn.switch{background:rgba(127,127,127,.12)}
 .rec-rawbox{margin:1rem 0}
 .rec-rawbox>summary{cursor:pointer;color:var(--muted)}
