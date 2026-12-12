@@ -1,0 +1,237 @@
+/*! 黑柩创作站 · 正式样式（main.css）
+ *  配套 bc-static-export 的 HTML 结构：<main class="bc-post"><header><h1><p class="bc-meta"></header><article>
+ *  版本 1.0 · 2026-12-12 · 与黑柩 App 阅读器同源排版
+ *  放置位置：darkcoffin-wiki.hubingsf.cn/assets/main.css（主站构建会优先拉这个地址）
+ */
+
+:root{
+  --bg:#faf9f7; --fg:#23211e; --mut:#7a746c; --line:#e6e1d9; --soft:#f2eee7;
+  --accent:#a83b25; --accent2:#3f6f92; --code-bg:#f4f0e9;
+  --fs:17px; --lh:1.85; --maxw:48rem;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1b1917; --fg:#e8e3db; --mut:#9b948a; --line:#332e29; --soft:#26221e;
+         --accent:#d4705a; --accent2:#7aa3c4; --code-bg:#241f1b; }
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Source Han Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  font-size:var(--fs); line-height:var(--lh);
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── 页面容器 ───────────────────────────── */
+.bc-post{
+  max-width:var(--maxw);
+  margin:0 auto;
+  padding:34px 22px 96px;
+}
+@media (max-width:520px){ .bc-post{padding:22px 16px 80px} .bc-post{--fs:16.5px} }
+
+/* ── 头部 ───────────────────────────────── */
+.bc-post > header{ margin:0 0 30px; padding:0 0 18px; border-bottom:1px solid var(--line) }
+.bc-post > header h1{
+  margin:0 0 10px; font-size:1.72em; line-height:1.32; font-weight:800; letter-spacing:-.01em;
+}
+.bc-meta{
+  margin:0; color:var(--mut); font-size:.8em; letter-spacing:.01em;
+  display:flex; flex-wrap:wrap; gap:.55em .9em; align-items:center;
+}
+.bc-meta a{ color:var(--mut); text-decoration:none; border-bottom:1px dotted var(--line) }
+.bc-meta a:hover{ color:var(--accent) }
+
+/* ── 正文标题层级 ───────────────────────── */
+.bc-post article:after{ content:""; display:block; clear:both }
+.bc-post article h1,
+.bc-post article h2,
+.bc-post article h3,
+.bc-post article h4{
+  margin:2.1em 0 .75em; line-height:1.4; font-weight:750; letter-spacing:-.005em;
+}
+.bc-post article h1{ font-size:1.5em }
+.bc-post article h2{
+  font-size:1.26em; padding-left:.55em; border-left:3px solid var(--accent); margin-left:-.02em;
+}
+.bc-post article h3{ font-size:1.1em; color:var(--fg) }
+.bc-post article h4{ font-size:1em; color:var(--mut); font-weight:700 }
+.bc-post article > h2:first-child,
+.bc-post article > h1:first-child{ margin-top:.4em }
+
+/* 小标题锚点（导出保留了 id） */
+.bc-post article :target{ scroll-margin-top:20px }
+
+/* ── 段落与行内 ─────────────────────────── */
+.bc-post article p{ margin:1.05em 0; }
+.bc-post article strong{ font-weight:750 }
+.bc-post article em{ font-style:italic; color:var(--fg) }
+.bc-post article a{ color:var(--accent); text-decoration:none; border-bottom:1px solid rgba(168,59,37,.28); }
+.bc-post article a:hover{ border-bottom-color:var(--accent) }
+.bc-post article hr{
+  border:0; height:1px; background:var(--line); margin:2.6em 0;
+}
+.bc-post article mark{ background:#f6e2a8; color:inherit; padding:0 .15em; border-radius:2px }
+@media (prefers-color-scheme: dark){ .bc-post article mark{ background:#5a4a1e } }
+.bc-post article sup,.bc-post article sub{ font-size:.72em; line-height:0 }
+
+/* ── 列表 ───────────────────────────────── */
+.bc-post article ul,
+.bc-post article ol{ margin:1.05em 0; padding-left:1.5em }
+.bc-post article li{ margin:.4em 0 }
+.bc-post article li > ul,
+.bc-post article li > ol{ margin:.35em 0 }
+.bc-post article ul{ list-style:disc }
+.bc-post article ul ul{ list-style:circle }
+.bc-post article ol{ list-style:decimal }
+
+/* ── 引用 ───────────────────────────────── */
+.bc-post article blockquote{
+  margin:1.4em 0; padding:.75em 1.1em .75em 1.15em;
+  border-left:3px solid var(--accent2);
+  background:var(--soft); border-radius:0 6px 6px 0;
+  color:var(--fg);
+}
+.bc-post article blockquote p{ margin:.35em 0 }
+.bc-post article blockquote cite{ color:var(--mut); font-style:normal; font-size:.85em }
+
+/* ── 图片与图注 ─────────────────────────── */
+.bc-post article img{
+  max-width:100%; height:auto; display:block; margin:1.5em auto;
+  border-radius:7px; background:var(--soft);
+}
+.bc-post article figure{ margin:1.5em 0 }
+.bc-post article figure img{ margin:0 auto }
+.bc-post article figcaption,
+.bc-post article .wp-caption-text,
+.bc-post article .wp-element-caption{
+  margin:.6em auto 0; color:var(--mut); font-size:.8em; line-height:1.6; text-align:center; max-width:92%;
+}
+.bc-post article .aligncenter{ margin-left:auto; margin-right:auto }
+.bc-post article .alignleft{ float:left; margin:.4em 1.2em .8em 0; max-width:46% }
+.bc-post article .alignright{ float:right; margin:.4em 0 .8em 1.2em; max-width:46% }
+
+/* ── 表格（可横滚） ─────────────────────── */
+.bc-post article table{
+  width:100%; border-collapse:collapse; margin:1.5em 0; font-size:.9em; line-height:1.6;
+  display:block; overflow-x:auto; -webkit-overflow-scrolling:touch;
+}
+.bc-post article table th,
+.bc-post article table td{
+  border:1px solid var(--line); padding:.55em .7em; text-align:left; vertical-align:top;
+}
+.bc-post article table th{ background:var(--soft); font-weight:700; white-space:nowrap }
+
+/* ── 代码 ───────────────────────────────── */
+.bc-post article code,
+.bc-post article kbd,
+.bc-post article samp{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  font-size:.86em; background:var(--code-bg); padding:.12em .38em; border-radius:4px;
+  border:1px solid var(--line);
+}
+.bc-post article pre{
+  margin:1.4em 0; padding:1em 1.1em; background:var(--code-bg);
+  border:1px solid var(--line); border-radius:8px; overflow-x:auto; line-height:1.6;
+}
+.bc-post article pre code{ background:none; border:0; padding:0; font-size:.85em; white-space:pre }
+
+/* ── 视频卡片（导出把 <video> 换成这个） ── */
+.bc-post article .video-link{
+  margin:1.6em 0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--soft);
+}
+.bc-post article .video-link img{ margin:0; border-radius:0; width:100% }
+.bc-post article .video-link a{
+  display:block; padding:.85em 1em; font-size:.92em; font-weight:650;
+  color:var(--accent); border-bottom:0; border-top:1px solid var(--line); background:var(--bg);
+}
+.bc-post article .video-link a:hover{ background:var(--soft) }
+
+/* ── 目录（ez-toc：容器 id 是 #ez-toc-container，class 里没有这一节） ── */
+#ez-toc-container, .ez-toc-container{
+  margin:0 0 2em; padding:14px 16px; background:var(--soft);
+  border:1px solid var(--line); border-radius:10px; font-size:.86em; line-height:1.7;
+}
+#ez-toc-container .ez-toc-title-container, .ez-toc-container .ez-toc-title-container{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+#ez-toc-container .ez-toc-title, .ez-toc-container .ez-toc-title{
+  margin:0; font-weight:750; font-size:.95em; color:var(--fg);
+}
+#ez-toc-container ul, #ez-toc-container ol,
+.ez-toc-container ul, .ez-toc-container ol{
+  margin:.5em 0 0; padding-left:.2em; list-style:none !important;
+}
+#ez-toc-container li, .ez-toc-container li{ list-style:none !important; margin:.22em 0 }
+#ez-toc-container li ul, #ez-toc-container li ol{ margin:.1em 0 .3em; padding-left:.95em; border-left:1px solid var(--line) }
+#ez-toc-container a, .ez-toc-container a{ color:var(--mut); text-decoration:none; border-bottom:0 }
+#ez-toc-container a:hover{ color:var(--accent) }
+#ez-toc-container .eztoc-hide, .ez-toc-title-toggle .eztoc-hide{ display:none }
+#ez-toc-container svg{ width:15px; height:15px; vertical-align:-2px; opacity:.6 }
+/* 目录太长会吃掉整屏：收进可滚动的盒子 */
+#ez-toc-container > nav, #ez-toc-container > ul, #ez-toc-container > ol{
+  max-height:12.5em; overflow-y:auto; overscroll-behavior:contain;
+  -webkit-mask-image:linear-gradient(#000 88%,transparent);
+          mask-image:linear-gradient(#000 88%,transparent);
+}
+@media (min-width:820px){
+  #ez-toc-container, .ez-toc-container{
+    float:right; width:14em; margin:.2em 0 1.4em 1.6em; position:sticky; top:16px;
+  }
+  #ez-toc-container > nav, #ez-toc-container > ul, #ez-toc-container > ol{ max-height:62vh; -webkit-mask-image:none; mask-image:none }
+}
+
+/* ── 工具类 ─────────────────────────────── */
+.bc-post article .has-text-align-center{ text-align:center }
+.bc-post article .has-text-align-right{ text-align:right }
+.bc-post article .wp-block-separator{ border:0; height:1px; background:var(--line); margin:2.4em 0 }
+.bc-post article .wp-block-button__link{ display:inline-block; padding:.5em 1em; border-radius:8px; background:var(--accent); color:#fff; border:0 }
+
+/* 深色下图片不刺眼 */
+@media (prefers-color-scheme: dark){ .bc-post article img{ filter:brightness(.92) } }
+
+/* 打印 */
+@media print{
+  body{ background:#fff; color:#000; font-size:11pt }
+  .ez-toc-container{ display:none }
+  .bc-post{ max-width:none; padding:0 }
+  .bc-post article a{ color:#000; border-bottom:0 }
+  .bc-post article img{ break-inside:avoid }
+}
+
+/* ── WP 区块 ────────────────────────────── */
+.bc-post article .wp-block-media-text{
+  display:grid; grid-template-columns:minmax(0,38%) minmax(0,1fr);
+  gap:1.6em; align-items:start; margin:1.8em 0;
+}
+.bc-post article .wp-block-media-text__media{ margin:0 }
+.bc-post article .wp-block-media-text__media img{ margin:0; width:100%; border-radius:8px }
+.bc-post article .wp-block-media-text__content{ min-width:0 }
+.bc-post article .wp-block-media-text__content > h2:first-child{ margin-top:0 }
+@media (max-width:640px){
+  .bc-post article .wp-block-media-text{ grid-template-columns:1fr; gap:.9em }
+  .bc-post article .wp-block-media-text__media img{ max-height:46vh; object-fit:cover }
+}
+
+.bc-post article .wp-block-pullquote{ margin:1.8em 0; border:0; background:none }
+.bc-post article .wp-block-pullquote blockquote{
+  margin:0; padding:.2em 0; border:0; background:none; border-radius:0;
+  border-top:2px solid var(--line); border-bottom:2px solid var(--line);
+  font-size:1.02em; color:var(--mut); line-height:1.9;
+}
+.bc-post article .wp-block-pullquote p{ margin:.9em 0 }
+.bc-post article .wp-block-pullquote cite{ font-size:.85em }
+
+.bc-post article .wp-block-columns{ display:flex; gap:1.4em; flex-wrap:wrap; margin:1.6em 0 }
+.bc-post article .wp-block-column{ flex:1 1 14em; min-width:0 }
+@media (max-width:640px){ .bc-post article .wp-block-columns{ display:block } .bc-post article .wp-block-column{ margin:1em 0 } }
+.bc-post article .wp-block-group{ margin:1.4em 0 }
+.bc-post article .wp-block-buttons{ margin:1.4em 0 }
+.bc-post article .wp-block-quote{ margin:1.4em 0 }
+.bc-post article .wp-block-quote.is-large p,
+.bc-post article .wp-block-quote.is-style-large p{ font-size:1.08em; line-height:1.85 }
+
+/* 页面上任何意外宽元素都不许把正文顶出横向滚动 */
+html, body{ overflow-x:hidden }
