@@ -395,17 +395,28 @@ def render_season(s, sess_of_season, all_sess):
         body = sec["text"]
         # 季摘要：按小节折叠（最大的一节 5.7 万字，必须折叠）
         if pure == "季摘要" and s["summary"]:
+            # 2026-12-12：单节超过 1500 字就默认收起（第六季有一节 5.7 万字，
+            # 留着展开等于一堵墙）；另给一个「全部展开」，想顺着读时一键铺开。
             blocks = "".join(
-                '<details class="sub" id="beat-%d"%s><summary>%s</summary>%s</details>'
-                % (j + 1, " open" if j == 0 else "", html.escape(p["numbered"]),
+                '<details class="sub" id="beat-%d"%s><summary>%s'
+                '<span class="muted">（约 %s 字）</span></summary>%s</details>'
+                % (j + 1, " open" if len(p["text"]) < 1500 else "",
+                   html.escape(p["numbered"]), format(len(p["text"]), ","),
                    md(p["text"]))
                 for j, p in enumerate(s["summary"]))
+            beat_js = ('<script>(function(){var d=document.querySelectorAll('
+                       '"#sec-%d details.sub"),b=document.getElementById("sub-toggle-%d");'
+                       'if(!b||!d.length)return;var open=false;b.onclick=function(e){'
+                       'e.preventDefault();open=!open;for(var i=0;i<d.length;i++)d[i].open=open;'
+                       'b.textContent=open?"全部收起":"全部展开";};})();</script>'
+                       % (i, i))
             parts.append(
                 '<section class="sec" id="sec-%d"><h2>%s</h2>'
-                '<p class="muted">本季摘要共 %d 个小节，点击标题展开。</p>%s'
+                '<p class="muted">本季摘要共 %d 个小节，点击标题展开；'
+                '<a href="#" id="sub-toggle-%d">全部展开</a>。</p>%s%s'
                 '<p class="back"><a href="#toc">↑ 回到目录</a></p></section>'
                 % (i, html.escape(sec["title"] if "title" in sec else sec["no"] + pure),
-                   len(s["summary"]), blocks))
+                   len(s["summary"]), i, blocks, beat_js))
             continue
         if pure == "场次索引" and s["index"]:
             # 表里每行要能点到「这一场的记录」——场号取自 session 列表，顺序与索引行一致
@@ -1289,6 +1300,8 @@ padding:.45rem .7rem;margin:.4rem 0}
 details.sub>summary{cursor:pointer;font-weight:600;font-size:.94rem}
 details.sub[open]>summary{margin-bottom:.4rem}
 .tw{overflow-x:auto}
+/* 2026-12-12：10 场以上的索引表，滚动时表头粘住，别让人忘了列名 */
+table.idx thead th{position:sticky;top:0;z-index:2;background:var(--bg);box-shadow:inset 0 -1px 0 var(--line)}
 table{border-collapse:collapse;width:100%;font-size:.9rem}
 table th,table td{border:1px solid var(--line);padding:.35rem .5rem;text-align:left;
 vertical-align:top}
