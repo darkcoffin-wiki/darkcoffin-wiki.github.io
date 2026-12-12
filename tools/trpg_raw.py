@@ -171,17 +171,40 @@ def render_view(md):
     return "\n".join(out)
 
 
-def _chapter_nav(book, entry, prev, nxt, *, raw=False):
-    """上一场 / 回到目录 / 下一场 / 切换原文。"""
+
+_MARK = ('<script>(function(){try{var h=document.querySelector("h1");'
+         'localStorage.setItem("heijiu_last_read",JSON.stringify('
+         '{href:location.pathname.replace(/^.*?\\/trpg\\//,""),'
+         'title:h?h.textContent.trim():""}));}catch(e){}})();</script>')
+
+
+def _mark():
+    """把「读到哪了」记进 localStorage，首页读出来提示接着读。"""
+    return _MARK
+
+def _chapter_nav(book, entry, prev, nxt, *, raw=False, xprev=None, xnext=None):
+    """上一场 / 回到目录 / 下一场 / 切换原文。
+
+    2026-12-12：团内走完接着走下一团——一团最后一场之后直接给「下一团：X 第 1 场」，
+    这样从第一季第 1 场能一路「下一场」读到最后一个短团。
+    """
     base = "%02d" % entry["no"]
     items = []
     if prev:
         items.append('<a class="pn prev" href="%02d%s.html">← 第 %d 场</a>'
                      % (prev["no"], "-raw" if raw else "", prev["no"]))
+    elif xprev:
+        items.append('<a class="pn prev cross" href="../%s/%02d%s.html">← 上一团：%s 第 %d 场</a>'
+                     % (xprev["slug"], xprev["no"], "-raw" if raw else "",
+                        xprev["season"], xprev["no"]))
     items.append('<a class="pn" href="../index.html">本团目录</a>')
     if nxt:
         items.append('<a class="pn next" href="%02d%s.html">第 %d 场 →</a>'
                      % (nxt["no"], "-raw" if raw else "", nxt["no"]))
+    elif xnext:
+        items.append('<a class="pn next cross" href="../%s/%02d%s.html">下一团：%s 第 %d 场 →</a>'
+                     % (xnext["slug"], xnext["no"], "-raw" if raw else "",
+                        xnext["season"], xnext["no"]))
     if raw:
         items.append('<a class="pn switch" href="%s.html">← 回到阅读版</a>' % base)
     else:
@@ -189,7 +212,7 @@ def _chapter_nav(book, entry, prev, nxt, *, raw=False):
     return '<nav class="pn-nav rec-nav">%s</nav>' % "".join(items)
 
 
-def render_page(book, entry, sess, prev, nxt, season_label):
+def render_page(book, entry, sess, prev, nxt, season_label, *, xprev=None, xnext=None):
     """读者版页面 body。sess = sessions.json 里对应的场次（补现实时间）。"""
     md = io.open(entry["view"], encoding="utf-8").read()
     body = render_view(md)
@@ -214,7 +237,7 @@ def render_page(book, entry, sess, prev, nxt, season_label):
         _xlink(book, entry),
         ("%s ｜ " % html.escape(rt)) if rt else "",
         " · ".join(bits) + ' · <span class="rl-pn">蓝字</span>为玩家', "" if entry["secs"] else "",
-        _toc(body), body, _chapter_nav(book, entry, prev, nxt))
+        _toc(body), body, _chapter_nav(book, entry, prev, nxt, xprev=xprev, xnext=xnext) + _mark())
 
 
 def _xlink(book, entry):
@@ -236,7 +259,7 @@ def _toc(body):
     return '<span class="rec-toc-h">本场节次</span>%s' % links
 
 
-def render_raw_page(book, entry, sess, prev, nxt, season_label):
+def render_raw_page(book, entry, sess, prev, nxt, season_label, *, xprev=None, xnext=None):
     """原文版页面 body：raw.md 原样进 <pre>。"""
     txt = io.open(entry["raw"], encoding="utf-8").read() if os.path.exists(entry["raw"]) else "（无原文）"
     realtime = (sess or {}).get("fields", {}).get("realtime", "")
@@ -255,7 +278,7 @@ def render_raw_page(book, entry, sess, prev, nxt, season_label):
         _xlink(book, entry),
         ("%s ｜ " % html.escape(rt)) if rt else "",
         format(len(txt), ","), html.escape(txt),
-        _chapter_nav(book, entry, prev, nxt, raw=True))
+        _chapter_nav(book, entry, prev, nxt, raw=True, xprev=xprev, xnext=xnext))
 
 
 def render_index(books, season_meta):

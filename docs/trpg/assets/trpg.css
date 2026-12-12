@@ -15,8 +15,8 @@ border-radius:0 10px 10px 0;padding:.7rem .9rem;margin:1rem 0;font-size:.92rem}
 .season-card .sc-main:hover{text-decoration:none}
 .season-card .sc-main::after{content:"";position:absolute;inset:0;border-radius:12px}
 .season-card .sc-main:focus-visible::after{outline:2px solid var(--accent2);outline-offset:2px}
-.season-card .sc-rec{position:absolute;right:.7rem;bottom:.55rem;z-index:2;font-size:.74rem;line-height:1.5;color:var(--accent);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 .5rem}
-.season-card .sc-rec:hover{border-color:var(--accent2);text-decoration:none}
+.season-card .sc-rec{position:absolute;right:.85rem;bottom:.5rem;z-index:2;font-size:.78rem;line-height:1.5;white-space:nowrap;color:var(--accent);background:none;border:0;padding:0;text-decoration:none}
+.season-card .sc-rec:hover{text-decoration:underline}
 .season-card:hover{border-color:var(--accent2);text-decoration:none}
 .season-card.warn{border-left:3px solid #d98b2b}
 .season-card h3{margin:0 0 .35rem;font-size:1.02rem}
@@ -63,8 +63,8 @@ gap:.5rem;margin-top:.6rem}
 .sess-card .sess-main{display:flex;flex-direction:column;gap:.15rem;color:inherit}
 .sess-card .sess-main:hover{text-decoration:none}
 .sess-card .sess-main::after{content:"";position:absolute;inset:0;border-radius:10px}
-.sess-card .sess-rec{position:absolute;right:.5rem;bottom:.35rem;z-index:2;font-size:.72rem;line-height:1.5;color:var(--accent);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 .42rem}
-.sess-card .sess-rec:hover{border-color:var(--accent2);text-decoration:none}
+.sess-card .sess-rec{position:absolute;right:.55rem;bottom:.3rem;z-index:2;font-size:.74rem;line-height:1.5;white-space:nowrap;color:var(--accent);background:none;border:0;padding:0;text-decoration:none}
+.sess-card .sess-rec:hover{text-decoration:underline}
 .sess-card:hover{border-color:var(--accent2);text-decoration:none}
 .sess-card .mono{font-size:.78rem;color:var(--muted)}
 .sess-card .muted{font-size:.76rem}
@@ -91,10 +91,20 @@ padding:.5rem .8rem;font-size:.9rem}
 .pick-card .pick-why{margin:.1rem 0 .35rem;font-size:.86rem;line-height:1.6}
 .pick-card .mono{margin:0;font-size:.78rem;color:var(--muted)}
 .pick-card .pick-go{display:inline-block;margin-top:.35rem;font-size:.82rem;color:var(--accent)}
-.pick-card .pick-rec{position:absolute;right:.7rem;bottom:.5rem;z-index:2;font-size:.74rem;
- line-height:1.5;color:var(--accent);background:var(--bg);border:1px solid var(--line);
- border-radius:999px;padding:0 .5rem}
-.pick-card .pick-rec:hover{border-color:var(--accent2);text-decoration:none}
+/* 2026-12-12 作者要求：卡角上的「记录」一律是文字链接，不再用圆角药丸 */
+.pick-card .pick-rec{position:absolute;right:.9rem;bottom:.55rem;z-index:2;font-size:.8rem;
+ white-space:nowrap;color:var(--accent);background:none;border:0;padding:0;text-decoration:none}
+.pick-card .pick-rec:hover{text-decoration:underline}
+/* 首页书封：不用想的起点按钮 */
+.hero-rec .hero-go{margin:.9rem 0 .5rem}
+.hero-rec .biggo{display:inline-block;background:var(--accent);color:#fff;padding:.62rem 1.25rem;
+ border-radius:10px;font-weight:600;text-decoration:none}
+.hero-rec .biggo:hover{background:#8f2f1d;color:#fff;text-decoration:none}
+.hero-rec .altgo{display:inline-block;margin-left:1rem;color:var(--accent);font-weight:600;
+ text-decoration:none;font-size:.92rem}
+.hero-rec .altgo:hover{text-decoration:underline}
+.hero-rec .lastread{margin:.45rem 0 0;font-size:.85rem;color:var(--muted)}
+#tools{margin-top:1.7rem}
 #doors{margin-top:1.6rem}
 .door-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.8rem}
 .door{display:block;background:var(--card);border:1px solid var(--line);

@@ -305,9 +305,9 @@ def page(title, body, rel, extra_head="", body_class=""):
   <a class="brand" href="{rel}index.html">黑柩跑团Wiki</a>
   <nav class="site-nav">
     <a href="{rel}index.html">本站首页</a>
-    <a href="{rel}index.html#seasons">季志</a>
-    <a href="{rel}timeline.html">场次志</a>
     <a href="{rel}raw/index.html">跑团记录</a>
+    <a href="{rel}season/index.html">季志</a>
+    <a href="{rel}timeline.html">场次志</a>
     <a href="{rel}players.html">玩家</a>
     <a href="{rel}dice.html">骰点</a>
     <span class="nav-sep"></span>
@@ -351,6 +351,13 @@ def write_if_changed(path, content):
     with open(path, "wb") as fh:
         fh.write(data)
     return 1
+
+
+# 记录页把自己的位置写进 localStorage，首页读出来给一个「接着读」
+LAST_READ_JS = ('<script>(function(){try{var h=document.querySelector("h1");'
+                'localStorage.setItem("heijiu_last_read",JSON.stringify('
+                '{href:location.pathname.replace(/^.*?\\/trpg\\//,""),'
+                'title:h?h.textContent.trim():""}));}catch(e){}})();</script>')
 
 
 # ══════════════════════════════════════════════════════════════
@@ -435,7 +442,7 @@ def render_season(s, sess_of_season, all_sess):
                 '<div class="sess-card"><a class="sess-main" href="../session/%s.html">'
                 '<b>第 %d 场</b>'
                 '<span class="mono">%s</span><span class="muted">%d 字 · 决策 %d · 骰点 %d</span></a>'
-                '<a class="sess-rec" href="../raw/%s/%02d.html" title="这一场的记录（原话）">记录</a></div>'
+                '<a class="sess-rec" href="../raw/%s/%02d.html" title="这一场当时的原样记录">记录</a></div>'
                 % (session_slug(x), x["no"], html.escape(
                     (x["fields"].get("realtime") or "")[:38]),
                    x["hanzi"], x["n_decisions"], x["n_dice"],
@@ -626,7 +633,7 @@ def render_timeline(sess, seasons):
                          '<span class="tl-time mono">%s</span>'
                          '<span class="wl wl-%s">%s</span>'
                          '<a class="tl-rec" href="raw/%s/%02d.html"'
-                         ' title="这一场的记录（原话）">记录</a></li>'
+                         ' title="这一场当时的原样记录">记录</a></li>'
                          % (key, session_slug(x), x["no"], html.escape(rt),
                             key, tier, season_slug(x["season"]), x["no"]))
             out.append('<section class="tl-season"><h2>%s '
@@ -834,39 +841,36 @@ def _count_page_dice(books):
 
 
 def render_index(sess, seasons, whitelist_note):
-    def card(s):
-        items = [x for x in sess if x["season"] == s["name"]]
-        ov = s.get("overview") or {}
+    """首页 = 跑团记录的书封 + 十六团目录。
+
+    2026-12-12 作者定的次序：**记录才是面向初读者的主干**，季志与场次志降到
+    「要查的时候才用」。所以第一屏给一个不用想的起点（第一季第 1 场），
+    第二屏就是十六个团；季卡（完整度、伏笔、骰点）搬去 season/index.html。
+    """
+    rinfo = RAW_INFO or {}
+    by_season = rinfo.get("by_season") or {}
+
+    def book_card(s):
+        x = [y for y in sess if y["season"] == s["name"]]
         slug = season_slug(s["name"])
         tier = TIERS.get(s["name"], "")
-        intro = INTROS.get(s["name"], "")
-        rec = (DICE or {}).get("by_season", {}).get(s["name"])
-        if rec:
-            dice_line = ('骰点 %s 条%s'
-                         % (format(rec["checks"], ","),
-                            "（旧稿曾漏收）" if rec["a_format_victim"] else ""))
-        else:
-            dice_line = "骰点 %s 条" % format(sum(x["n_dice"] for x in items), ",")
-        # 整卡可点（.sc-main 用伪元素铺满），「记录」是卡内的第二个链接，
-        # 必须是容器 div 而不是嵌套 <a>——de89469 就是这么把卡拆成三块的。
+        info = by_season.get(s["name"]) or {}
+        n = info.get("场") or len(x)
+        zi = info.get("字") or sum(y["hanzi"] for y in x)
+        first = "raw/%s/%02d.html" % (slug, (x[0]["no"] if x else 1))
         return ('<div class="season-card%s">'
-                '<a class="sc-main" href="season/%s.html">'
-                '<p class="sc-tier sc-tier-%s" title="以季志第十节「完整度与存疑」为准">%s</p>'
+                '<a class="sc-main" href="%s">'
+                '<p class="sc-tier sc-tier-%s" title="这一季的记录完整度，详见该季季志第十节">%s</p>'
                 '<h3>%s</h3>'
-                '<p class="mono">%s</p>'
                 '<p class="sc-intro">%s</p>'
-                '<p class="muted sc-num">%d 场 · %s 汉字 · 伏笔 %d 条 · %s</p>'
+                '<p class="muted sc-num">%d 场 · %s 字</p>'
                 '</a>'
-                '<a class="sc-rec" href="raw/index.html#%s"'
-                ' title="这一季的跑团记录（原话）">记录</a></div>'
+                '<a class="sc-rec" href="raw/index.html#%s">目录 →</a></div>'
                 % (" warn" if tier == "残缺" else "",
-                   slug, TIER_KEY.get(tier, "unknown"), html.escape(tier),
+                   first, TIER_KEY.get(tier, "unknown"), html.escape(tier),
                    html.escape(group_label(s["name"])),
-                   html.escape(ov.get("现实时间", "—")[:46]),
-                   html.escape(intro),
-                   len(items), format(sum(x["hanzi"] for x in items), ","),
-                   sum(len(x["hooks"]) for x in items), dice_line,
-                   slug))
+                   html.escape(INTROS.get(s["name"], "")),
+                   n, format(zi, ","), slug))
 
     def pick(p, idx):
         x = next((y for y in sess
@@ -879,9 +883,9 @@ def render_index(sess, seasons, whitelist_note):
                 '<h3>%s <span class="muted">第 %d 场</span></h3>'
                 '<p class="pick-why">%s</p>'
                 '<p class="mono">%s</p>'
-                '<span class="pick-go">读这一场 →</span></a>'
+                '</a>'
                 '<a class="pick-rec" href="raw/%s/%02d.html"'
-                ' title="这一场的逐字原话">原话</a></div>'
+                ' title="这一场当时的原样记录">记录 →</a></div>'
                 % (session_slug(x), idx,
                    html.escape(group_label(p["season"])), int(x["no"]),
                    html.escape(p["why"]),
@@ -892,95 +896,85 @@ def render_index(sess, seasons, whitelist_note):
                      key=lambda x: season_key(x["name"]))
     short_ss = sorted([x for x in seasons if is_short(x["name"])],
                       key=lambda x: short_key(x["name"]))
-    main_cards = "".join(card(s) for s in main_ss)
-    short_cards = "".join(card(s) for s in short_ss)
-    n_main_sess = sum(1 for x in sess if not is_short(x["season"]))
-    n_short_sess = sum(1 for x in sess if is_short(x["season"]))
+    main_cards = "".join(book_card(s) for s in main_ss)
+    short_cards = "".join(book_card(s) for s in short_ss)
     tot_h = sum(x["hanzi"] for x in sess)
+
+    ordered = sorted(sess, key=lambda x: (season_key(x["season"]), x["no"]))
+    start_href = ("raw/%s/%02d.html" % (season_slug(ordered[0]["season"]), ordered[0]["no"])
+                  if ordered else "raw/index.html")
 
     picks_html = "".join(pick(p, i + 1) for i, p in enumerate(PICKS))
     picks_block = ""
     if picks_html:
         picks_block = (
-            '<section id="picks"><h2>从这里读起</h2>'
-            '<p class="muted">八场，跨六个季加一个短团，一季只出 1 场；每场都能单独读，'
-            '不必先读前情。<b>读这一场</b>是整理稿，<b>原话</b>是当时的逐字记录。</p>'
+            '<section id="picks"><h2>随便挑一场</h2>'
+            '<p class="muted">这八场都能单独看懂：进去就是完整的一场，不需要前情。'
+            '想看整理稿点卡片；想看他们当时怎么说话，点右下角的<b>记录 →</b>。</p>'
             '<div class="pick-grid">%s</div></section>' % picks_html)
 
-    doors_block = (
-        '<section id="doors"><h2>两条主线</h2>'
-        '<p class="muted">同一个团的两类读物：整理过的，和当时录下来的。</p>'
+    n_checks = format(DICE["total"]["checks"], ",") if DICE else "4,418"
+    tools_block = (
+        '<section id="tools"><h2>要查的时候才用的东西</h2>'
+        '<p class="muted">这些是索引和考证，不是读物。先读记录；想知道「这一季到底哪些没记全」，再回来。</p>'
         '<div class="door-grid">'
-        '<a class="door" href="#seasons"><p class="door-tag">整理过</p>'
-        '<h3>季志与场次志</h3>'
-        '<p>每季一份季志（概览、场次索引、季摘要、登场人物、势力动态、骰点统计、伏笔汇总），'
-        '每场一张场次卡（12 个字段）。想按现实时间顺一遍，用场次志。</p>'
-        '<p class="mono">%d 份季志 · %d 张场次卡 · %s 汉字</p>'
-        '<span class="door-go">往下看 %d 季 · 场次志 →</span></a>'
-        % (len(seasons), len(sess), format(tot_h, ","), len(seasons)))
-    if RAW_INFO:
-        doors_block += (
-            '<a class="door door-rec" href="raw/index.html"><p class="door-tag">当时原话</p>'
-            '<h3>跑团记录</h3>'
-            '<p>把原始聊天记录按场整理成文：删时间戳、折叠桌外话，每场另附逐字原文。'
-            '不想看整理稿、只想看他们当时怎么说话，就走这条。</p>'
-            '<p class="mono">%d 团 · %d 场 · %s 字 · %s 条</p>'
-            '<span class="door-go">进入跑团记录 →</span></a>'
-            % (RAW_INFO["books"], RAW_INFO["pages"],
-               format(RAW_INFO["hanzi"], ","), format(RAW_INFO["tiao"], ",")))
-    doors_block += "</div></section>"
+        '<a class="door" href="season/index.html"><p class="door-tag">考证</p>'
+        '<h3>季志 %d 份</h3>'
+        '<p>每季一页：本季概览、场次索引、季摘要、登场人物、势力与组织动态、骰点统计、'
+        '未收伏笔、完整度与存疑。想核对「这一季讲了什么、哪些没记全」，来这里。</p>'
+        '<p class="mono">%d 份 · %d 张场次卡 · %s 汉字</p>'
+        '<span class="door-go">进季志总览 →</span></a>'
+        '<a class="door" href="timeline.html"><p class="door-tag">索引</p>'
+        '<h3>场次志</h3>'
+        '<p>%d 场按现实时间排成一行一场，标了世界层；想按时间顺序扫一遍，用这个。</p>'
+        '<p class="mono">%d 场 · 按现实时间</p>'
+        '<span class="door-go">看时间线 →</span></a>'
+        '<a class="door" href="players.html"><p class="door-tag">索引</p>'
+        '<h3>玩家名册</h3>'
+        '<p>谁在这几个团里说过话、用过哪些名字、各说了多少条。</p>'
+        '<p class="mono">%s 人</p><span class="door-go">看名册 →</span></a>'
+        '<a class="door" href="dice.html"><p class="door-tag">考证</p>'
+        '<h3>骰点复核</h3>'
+        '<p>%s 条检定的出目、目标值与成败，标出哪些是原文标签、哪些是反推。'
+        '季志里的「骰点 N 条」只算了指令，两者不能直接加减。</p>'
+        '<p class="mono">%s 条</p><span class="door-go">看骰点 →</span></a>'
+        '</div></section>'
+        % (len(seasons), len(seasons), len(sess), format(tot_h, ","), len(sess), len(sess),
+           PLAYER_COUNT or "—", n_checks, n_checks))
 
     short_block = ""
     if short_cards:
         short_block = (
-            '<section id="shorts"><h2>短团</h2>'
-            '<p class="muted">与主线<b>分开归类</b>的短团：现实时间靠后、与主季不重叠，'
-            '每个短团同样有季志与场次卡。</p>'
-            '<div class="season-grid short-grid">%s</div></section>' % short_cards)
+            '<h2>短团</h2>'
+            '<p class="muted">与主线不接续，读完就能放下。</p>'
+            '<div class="season-grid short-grid">%s</div>' % short_cards)
 
+    disc = html.escape(SITE["disclaimer"])
+    n_sess = len(sess)
+    big_zi = format(rinfo.get("hanzi") or tot_h, ",")
+    big_tiao = format(rinfo.get("tiao") or 0, ",")
     return f"""<article class="trpg-home">
-<header class="hero">
-  <h1>黑柩跑团Wiki</h1>
-  <p class="sub">{html.escape(SITE['subtitle'])}</p>
-  <p class="stats">主线 <strong>{len(main_ss)}</strong> 季
-     + 短团 <strong>{len(short_ss)}</strong> 个 ·
-     <strong>{len(sess)}</strong> 场（主线 {n_main_sess} / 短团 {n_short_sess}） ·
-     <strong>{format(tot_h, ',')}</strong> 汉字 ·
-     决策点 {sum(x['n_decisions'] for x in sess)} 条 ·
-     骰点 {sum(x['n_dice'] for x in sess)} 条 ·
-     {('原始记录 <a href="dice.html"><strong>%s</strong> 条检定</a> ·' % format(DICE['total']['checks'], ',')) if DICE else ''}
-     <a href="players.html"><strong>{PLAYER_COUNT or '—'}</strong> 位玩家</a></p>
-  <p class="muted">{html.escape(whitelist_note)}</p>
+<header class="hero hero-rec">
+  <h1>黑柩跑团记录</h1>
+  <p class="sub">十六个团、一百五十二场，全部按场整理成文；删时间戳、折叠桌外闲聊，每一场另附逐字原文。</p>
+  <p class="hero-go"><a class="biggo" href="{start_href}">从第一季第 1 场开始读 →</a><a class="altgo" href="#picks">随便挑一场</a></p>
+  <p class="stats muted">{n_sess} 场 · {big_zi} 字 · {big_tiao} 条消息 · {len(seasons)} 个团 · {PLAYER_COUNT or '—'} 位玩家</p>
+  <p class="lastread" id="lastread" hidden></p>
 </header>
-<p class="tr-onesent">这是一个跑了很久的 TRPG 长团的全部记录：<strong>{len(sess)} 场</strong>、
-整理成 <strong>{len(main_ss)} 份季志</strong>，原始聊天也原样公开。从下面这几场读起最快。</p>
-{picks_block}
-{doors_block}
-<section class="disc">
-  <p>{html.escape(SITE['disclaimer'])}　另：本站整理自跑团记录，
-  <strong>未经作者逐条核对</strong>；原作设定冲突（作者自称「吃书」）一律照录，不代为圆说。</p>
-</section>
-<section id="seasons"><h2>主线</h2>
-<p class="muted">季卡上的徽章是<b>记录完整度</b>：
+
+<h2>全部十六个团</h2>
+<p class="muted">按时间顺序排；每一团都能单独读，不必从第一季开始。徽章是这一季的<b>记录完整度</b>：
 <span class="sc-tier sc-tier-ok">完整</span>
 <span class="sc-tier sc-tier-part">摘录</span>
 <span class="sc-tier sc-tier-bad">残缺</span>
-——档位以每份季志第十节「完整度与存疑」为准，点进季志看具体缺口。
-每张卡右下角的<b>记录</b>直达这一季的原话。</p>
-<div class="season-grid">{main_cards}</div></section>
+——档位以该季季志第十节「完整度与存疑」为准。</p>
+<div class="season-grid">{main_cards}</div>
 {short_block}
-<section><h2>怎么读</h2>
-<ol class="howto">
-  <li>先看 <strong>季志</strong>——本季概览、场次索引、季摘要、登场人物、势力动态、骰点统计、伏笔汇总。</li>
-  <li>需要细节再翻同季的 <strong>场次卡</strong>——一场一张卡，12 个字段。</li>
-  <li>想把 {len(sess)} 场按现实时间顺一遍，用 <a href="timeline.html"><strong>场次志</strong></a>（按季分组，逐场列时间与落点）。</li>
-  <li>想知道<strong>他们当时是怎么说的</strong>，去 <a href="raw/index.html"><strong>跑团记录</strong></a>：
-      每场一页阅读版（删时间戳、把桌外闲聊收起来），另有逐字原文可对照。
-      它和季志、场次志是三种读法，互不引用。</li>
-  <li>骰点想核原始记录 → <a href="dice.html">骰点复核</a>：全 16 团 {format(DICE['total']['checks'], ',') if DICE else '4,418'} 条检定，
-      其中 {format(DICE['total']['tagged'], ',') if DICE else '2,184'} 条带骰子给出的成败；季志里的「骰点 N 条」只算了指令，两者不可直接加减。</li>
-  <li>名词（人物／组织／地名）会链到 <a href="../huaxu/index.html">花絮站</a> 的对应标签页。</li>
-</ol></section>
+{picks_block}
+{tools_block}
+<section class="disc">
+  <p>{disc}　另：本站整理自跑团记录，<strong>未经作者逐条核对</strong>；原作设定冲突（作者自称「吃书」）一律照录，不代为圆说。</p>
+</section>
 <section><h2>已知缺口</h2>
 <p class="muted">以下缺口来自原始记录本身，本站如实保留、不做补写：</p>
 <ul class="gaps"><li>第二季：仅存开局 3 天，中段缺失</li>
@@ -990,11 +984,80 @@ def render_index(sess, seasons, whitelist_note):
 <li>第六季：已按上游考证裁掉 2021-07-24 之前的他团内容</li>
 <li>第八季：两处缺场次</li>
 <li>九上／九下：相隔两年，不是连续接续</li>
-<li>第七季起：部分季志只抄了 KP 发出的指令、没抄骰子回的那行结果，
-    所以季志里的「骰点」条数偏少——<b>不是没有出目</b>。已按原始记录逐条复核，
-    全 16 团共 <a href="dice.html">4,418 条检定</a>，其中 2,184 条带机器人原文的成败。</li></ul>
+<li>第七季起：部分季志只抄了 KP 发出的指令、没抄骰子回的那行结果，所以季志里的「骰点」条数偏少——<b>不是没有出目</b>。已按原始记录逐条复核，全 16 团共 <a href="dice.html">{n_checks} 条检定</a>，其中 2,184 条带机器人原文的成败。</li></ul>
 </section>
+{LAST_READ_JS}
 </article>"""
+
+
+def render_season_overview(seasons, sess):
+    """季志总览：原首页那十六张季卡搬到这里（完整度／伏笔／骰点）。"""
+
+    def card(s):
+        items = [x for x in sess if x["season"] == s["name"]]
+        ov = s.get("overview") or {}
+        slug = season_slug(s["name"])
+        tier = TIERS.get(s["name"], "")
+        rec = (DICE or {}).get("by_season", {}).get(s["name"])
+        if rec:
+            dice_line = ("骰点 %s 条%s"
+                         % (format(rec["checks"], ","),
+                            "（旧稿曾漏收）" if rec["a_format_victim"] else ""))
+        else:
+            dice_line = "骰点 %s 条" % format(sum(x["n_dice"] for x in items), ",")
+        return ('<div class="season-card%s">'
+                '<a class="sc-main" href="%s.html">'
+                '<p class="sc-tier sc-tier-%s" title="以季志第十节「完整度与存疑」为准">%s</p>'
+                '<h3>%s</h3>'
+                '<p class="mono">%s</p>'
+                '<p class="sc-intro">%s</p>'
+                '<p class="muted sc-num">%d 场 · %s 汉字 · 伏笔 %d 条 · %s</p>'
+                '</a>'
+                '<a class="sc-rec" href="../raw/index.html#%s"'
+                ' title="这一季的跑团记录">记录 →</a></div>'
+                % (" warn" if tier == "残缺" else "",
+                   slug, TIER_KEY.get(tier, "unknown"), html.escape(tier),
+                   html.escape(group_label(s["name"])),
+                   html.escape(ov.get("现实时间", "—")[:46]),
+                   html.escape(INTROS.get(s["name"], "")),
+                   len(items), format(sum(x["hanzi"] for x in items), ","),
+                   sum(len(x["hooks"]) for x in items), dice_line,
+                   slug))
+
+    main_ss = sorted([x for x in seasons if not is_short(x["name"])],
+                     key=lambda x: season_key(x["name"]))
+    short_ss = sorted([x for x in seasons if is_short(x["name"])],
+                      key=lambda x: short_key(x["name"]))
+    tot_h = sum(x["hanzi"] for x in sess)
+    n_checks = format(DICE["total"]["checks"], ",") if DICE else "4,418"
+    return f"""<article class="trpg-seasons">
+<nav class="crumbs"><a href="../index.html">跑团首页</a> · 季志</nav>
+<h1>季志总览</h1>
+<p class="muted">{len(seasons)} 份季志：主线 {len(main_ss)} 季、短团 {len(short_ss)} 个；每季一页，
+含本季概览、场次索引、季摘要、登场人物、势力与组织动态、骰点统计、未收伏笔、完整度与存疑。
+共 {len(sess)} 张场次卡 · {format(tot_h, ',')} 汉字。</p>
+<div class="rec-legend">
+  <span class="sc-tier sc-tier-ok">完整</span>每个字段都有原文可对　
+  <span class="sc-tier sc-tier-part">摘录</span>部分场次只有摘要　
+  <span class="sc-tier sc-tier-bad">残缺</span>原始记录本身缺段
+</div>
+<h2>主线</h2>
+<div class="season-grid">{''.join(card(s) for s in main_ss)}</div>
+<h2>短团</h2>
+<p class="muted">与主线不接续，各自独立。</p>
+<div class="season-grid short-grid">{''.join(card(s) for s in short_ss)}</div>
+<section><h2>怎么读</h2>
+<ol class="howto">
+  <li>先看本季<strong>概览</strong>与<strong>场次索引</strong>——一场一行，知道发生了什么。</li>
+  <li>再读<strong>季摘要</strong>——除大段材料外都在这；单节太长时会默认收起，点标题展开。</li>
+  <li>需要细节再翻同季的<strong>场次卡</strong>——一场一张，12 个字段。</li>
+  <li>想知道<strong>他们当时是怎么说的</strong>，每场页脚都能跳到<a href="../raw/index.html">跑团记录</a>的同一场。</li>
+  <li>骰点想核原始记录 → <a href="../dice.html">骰点复核</a>（共 {n_checks} 条检定）；
+      名词（人物／组织／地名）会自动链到<a href="../../huaxu/index.html">花絮站</a>的对应标签页。</li>
+</ol></section>
+</article>"""
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--clean", action="store_true")
@@ -1072,6 +1135,10 @@ def main():
             season_meta.setdefault(s["season"], {})[s["no"]] = {
                 "realtime": (s.get("fields") or {}).get("realtime", "")}
         RAW_INFO = {
+            "by_season": {b["season"]: {"场": len(b["场"]),
+                                        "字": sum(e["hanzi"] for e in b["场"]),
+                                        "条": sum(e["tiao"] for e in b["场"])}
+                          for b in books},
             "books": len(books),
             "pages": sum(len(b["场"]) for b in books),
             "hanzi": sum(e["hanzi"] for b in books for e in b["场"]),
@@ -1080,23 +1147,38 @@ def main():
             "page_dice": _count_page_dice(books),
             "dice_tagged": (DICE or {}).get("total", {}).get("tagged", 0),
         }
-        for b in books:
+        # 跨团连读：按 books 顺序（RAW_ORDER）把 16 团拉成一条链，
+        # 一团的最后一场接下一团的第一场，读者能一路「下一场」读到底。
+        flat = [(bi, ei) for bi, b in enumerate(books) for ei in range(len(b["场"]))]
+
+        def _xlink_at(k):
+            bi, ei = flat[k]
+            b2 = books[bi]
+            return {"season": b2["season"],
+                    "slug": common.slugify(b2["season"]),
+                    "no": b2["场"][ei]["no"]}
+        for bi, b in enumerate(books):
             slug = common.slugify(b["season"])
             chs = b["场"]
             for i, e in enumerate(chs):
                 prev = chs[i - 1] if i else None
                 nxt = chs[i + 1] if i + 1 < len(chs) else None
+                k = flat.index((bi, i))
+                xprev = _xlink_at(k - 1) if (prev is None and k > 0) else None
+                xnext = (_xlink_at(k + 1) if (nxt is None and k + 1 < len(flat)) else None)
                 rec = next((x for x in sess
                             if x["season"] == b["season"] and x["no"] == e["no"]), None)
                 n += write_if_changed(
                     os.path.join(OUT, "raw", slug, "%02d.html" % e["no"]),
                     page("%s 第%d场 · 跑团记录" % (b["season"], e["no"]),
-                         trpg_raw.render_page(b, e, rec, prev, nxt, b["season"]),
+                         trpg_raw.render_page(b, e, rec, prev, nxt, b["season"],
+                                              xprev=xprev, xnext=xnext),
                          rel="../../", body_class="rec"))
                 n += write_if_changed(
                     os.path.join(OUT, "raw", slug, "%02d-raw.html" % e["no"]),
                     page("%s 第%d场 · 原文" % (b["season"], e["no"]),
-                         trpg_raw.render_raw_page(b, e, rec, prev, nxt, b["season"]),
+                         trpg_raw.render_raw_page(b, e, rec, prev, nxt, b["season"],
+                                                  xprev=xprev, xnext=xnext),
                          rel="../../", body_class="rec"))
         n += write_if_changed(os.path.join(OUT, "raw", "index.html"),
                               page("跑团记录", trpg_raw.render_index(books, season_meta),
@@ -1115,6 +1197,8 @@ def main():
             if (not os.path.exists(dst)) or open(dst, "rb").read() != raw:
                 open(dst, "wb").write(raw)
                 print("  骰点 CSV 已写出（%.0f KB）" % (len(raw) / 1024))
+    n += write_if_changed(os.path.join(OUT, "season", "index.html"),
+                          page("季志总览", render_season_overview(seasons, sess), rel="../"))
     n += write_if_changed(os.path.join(OUT, "index.html"),
                           page("跑团首页", render_index(sess, seasons, note), rel=""))
 
@@ -1271,8 +1355,8 @@ border-radius:0 10px 10px 0;padding:.7rem .9rem;margin:1rem 0;font-size:.92rem}
 .season-card .sc-main:hover{text-decoration:none}
 .season-card .sc-main::after{content:"";position:absolute;inset:0;border-radius:12px}
 .season-card .sc-main:focus-visible::after{outline:2px solid var(--accent2);outline-offset:2px}
-.season-card .sc-rec{position:absolute;right:.7rem;bottom:.55rem;z-index:2;font-size:.74rem;line-height:1.5;color:var(--accent);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 .5rem}
-.season-card .sc-rec:hover{border-color:var(--accent2);text-decoration:none}
+.season-card .sc-rec{position:absolute;right:.85rem;bottom:.5rem;z-index:2;font-size:.78rem;line-height:1.5;white-space:nowrap;color:var(--accent);background:none;border:0;padding:0;text-decoration:none}
+.season-card .sc-rec:hover{text-decoration:underline}
 .season-card:hover{border-color:var(--accent2);text-decoration:none}
 .season-card.warn{border-left:3px solid #d98b2b}
 .season-card h3{margin:0 0 .35rem;font-size:1.02rem}
@@ -1319,8 +1403,8 @@ gap:.5rem;margin-top:.6rem}
 .sess-card .sess-main{display:flex;flex-direction:column;gap:.15rem;color:inherit}
 .sess-card .sess-main:hover{text-decoration:none}
 .sess-card .sess-main::after{content:"";position:absolute;inset:0;border-radius:10px}
-.sess-card .sess-rec{position:absolute;right:.5rem;bottom:.35rem;z-index:2;font-size:.72rem;line-height:1.5;color:var(--accent);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 .42rem}
-.sess-card .sess-rec:hover{border-color:var(--accent2);text-decoration:none}
+.sess-card .sess-rec{position:absolute;right:.55rem;bottom:.3rem;z-index:2;font-size:.74rem;line-height:1.5;white-space:nowrap;color:var(--accent);background:none;border:0;padding:0;text-decoration:none}
+.sess-card .sess-rec:hover{text-decoration:underline}
 .sess-card:hover{border-color:var(--accent2);text-decoration:none}
 .sess-card .mono{font-size:.78rem;color:var(--muted)}
 .sess-card .muted{font-size:.76rem}
@@ -1347,10 +1431,20 @@ padding:.5rem .8rem;font-size:.9rem}
 .pick-card .pick-why{margin:.1rem 0 .35rem;font-size:.86rem;line-height:1.6}
 .pick-card .mono{margin:0;font-size:.78rem;color:var(--muted)}
 .pick-card .pick-go{display:inline-block;margin-top:.35rem;font-size:.82rem;color:var(--accent)}
-.pick-card .pick-rec{position:absolute;right:.7rem;bottom:.5rem;z-index:2;font-size:.74rem;
- line-height:1.5;color:var(--accent);background:var(--bg);border:1px solid var(--line);
- border-radius:999px;padding:0 .5rem}
-.pick-card .pick-rec:hover{border-color:var(--accent2);text-decoration:none}
+/* 2026-12-12 作者要求：卡角上的「记录」一律是文字链接，不再用圆角药丸 */
+.pick-card .pick-rec{position:absolute;right:.9rem;bottom:.55rem;z-index:2;font-size:.8rem;
+ white-space:nowrap;color:var(--accent);background:none;border:0;padding:0;text-decoration:none}
+.pick-card .pick-rec:hover{text-decoration:underline}
+/* 首页书封：不用想的起点按钮 */
+.hero-rec .hero-go{margin:.9rem 0 .5rem}
+.hero-rec .biggo{display:inline-block;background:var(--accent);color:#fff;padding:.62rem 1.25rem;
+ border-radius:10px;font-weight:600;text-decoration:none}
+.hero-rec .biggo:hover{background:#8f2f1d;color:#fff;text-decoration:none}
+.hero-rec .altgo{display:inline-block;margin-left:1rem;color:var(--accent);font-weight:600;
+ text-decoration:none;font-size:.92rem}
+.hero-rec .altgo:hover{text-decoration:underline}
+.hero-rec .lastread{margin:.45rem 0 0;font-size:.85rem;color:var(--muted)}
+#tools{margin-top:1.7rem}
 #doors{margin-top:1.6rem}
 .door-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.8rem}
 .door{display:block;background:var(--card);border:1px solid var(--line);
