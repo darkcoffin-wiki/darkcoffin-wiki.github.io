@@ -16,7 +16,13 @@ border-radius:0 10px 10px 0;padding:.7rem .9rem;margin:1rem 0;font-size:.92rem}
 .season-card .sc-main::after{content:"";position:absolute;inset:0;border-radius:12px}
 .season-card .sc-main:focus-visible::after{outline:2px solid var(--accent2);outline-offset:2px}
 .season-card .sc-rec{position:absolute;right:.85rem;bottom:.5rem;z-index:2;font-size:.78rem;line-height:1.5;white-space:nowrap;color:var(--accent);background:none;border:0;padding:0;text-decoration:none}
-.season-card .sc-rec:hover{text-decoration:underline}
+/* 2026-12-12：季卡右下角同时给「记录 →」和「季志 →」（作者要求两条导航都在） */
+.season-card .sc-links{position:absolute;right:.85rem;bottom:.5rem;z-index:2;margin:0;
+ display:flex;gap:.85rem;font-size:.78rem;line-height:1.5}
+/* 里面的 <a> 要清掉 .sc-rec/.sc-sec 原有的绝对定位，否则两条会叠在一起 */
+.season-card .sc-links a{position:static;right:auto;bottom:auto;display:inline;
+ background:none;border:0;padding:0;color:var(--accent);text-decoration:none;white-space:nowrap}
+.season-card .sc-links a:hover{text-decoration:underline}
 .season-card:hover{border-color:var(--accent2);text-decoration:none}
 .season-card.warn{border-left:3px solid #d98b2b}
 .season-card h3{margin:0 0 .35rem;font-size:1.02rem}
