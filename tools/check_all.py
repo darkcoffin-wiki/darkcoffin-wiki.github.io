@@ -139,6 +139,35 @@ def main():
         errs.append("嵌套 <a>：%d 个页面（会把卡片拆开）例：%s"
                     % (len(nested), nested[:4]))
 
+    # 3.1.1) 跑团首页改版（2026-12-12）：16 季都有徽章 + 简介，八场精选都指向真页面
+    tr_idx = os.path.join(DOCS, "trpg", "index.html")
+    if os.path.exists(tr_idx):
+        txt = io.open(tr_idx, encoding="utf-8").read()
+        cur = os.path.join(os.path.dirname(DOCS), "trpg-data", "home_curation.json")
+        if os.path.exists(cur):
+            c = json.load(io.open(cur, encoding="utf-8"))
+            seanoia = [s.get("name") for s in
+                       json.load(io.open(os.path.join(os.path.dirname(DOCS), "trpg-data",
+                                                      "seasons.json"), encoding="utf-8"))]
+            miss_i = [n for n in seanoia if not (c.get("intros") or {}).get(n)]
+            miss_t = [n for n in seanoia if not (c.get("tiers") or {}).get(n)]
+            if miss_i:
+                errs.append("首页策展：%d 季缺简介（home_curation.json）例：%s"
+                            % (len(miss_i), miss_i[:3]))
+            if miss_t:
+                errs.append("首页策展：%d 季缺徽章档位 例：%s" % (len(miss_t), miss_t[:3]))
+            n_badge = txt.count('<p class="sc-tier sc-tier-')   # 只数季卡上的，图例是 <span>
+            if n_badge != len(seanoia):
+                errs.append("首页：徽章 %d 个，季 %d 个，对不上" % (n_badge, len(seanoia)))
+            picks = c.get("picks") or []
+            n_pick = txt.count('class="pick-main"')
+            if picks and n_pick != len(picks):
+                errs.append("首页：精选卡 %d 张，策展里 %d 条" % (n_pick, len(picks)))
+            for pk in picks:
+                if 'href="session/' not in txt:
+                    errs.append("首页：精选没有指向场次卡")
+                    break
+
     # 3.2) 跑团记录互链（2026-12-12：季志 ↔ 记录，两层层层可达）
     tr_idx = os.path.join(DOCS, "trpg", "index.html")
     raw_idx = os.path.join(DOCS, "trpg", "raw", "index.html")
