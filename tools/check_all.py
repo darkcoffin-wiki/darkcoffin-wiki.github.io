@@ -139,6 +139,55 @@ def main():
         errs.append("嵌套 <a>：%d 个页面（会把卡片拆开）例：%s"
                     % (len(nested), nested[:4]))
 
+    # 3.2) 跑团记录互链（2026-12-12：季志 ↔ 记录，两层层层可达）
+    tr_idx = os.path.join(DOCS, "trpg", "index.html")
+    raw_idx = os.path.join(DOCS, "trpg", "raw", "index.html")
+    if os.path.exists(tr_idx) and os.path.exists(raw_idx):
+        ti = io.open(tr_idx, encoding="utf-8").read()
+        ri = io.open(raw_idx, encoding="utf-8").read()
+        cards = ti.count('<div class="season-card')
+        recs = re.findall(r'<a class="sc-rec" href="raw/index\.html#([^"]+)"', ti)
+        if cards != len(seasons):
+            errs.append("跑团首页季卡 %d 张，应为 %d 张" % (cards, len(seasons)))
+        if len(recs) != len(seasons):
+            errs.append("季卡的「记录」入口 %d 个，应为 %d 个"
+                        % (len(recs), len(seasons)))
+        miss_anchor = [a for a in recs if 'id="%s"' % a not in ri]
+        if miss_anchor:
+            errs.append("记录目录缺季锚点 %d 个：%s（季卡点不过去）"
+                        % (len(miss_anchor), miss_anchor[:4]))
+        raw_pages = glob.glob(os.path.join(DOCS, "trpg", "raw", "*", "*.html"))
+        no_back = [os.path.relpath(x, DOCS) for x in raw_pages
+                   if 'class="rec-xlink"' not in io.open(x, encoding="utf-8").read()]
+        if no_back:
+            errs.append("记录页缺「场次卡/季志」回链 %d 个：%s"
+                        % (len(no_back), no_back[:4]))
+        sea_rec = sum(io.open(x, encoding="utf-8").read().count('href="../raw/')
+                      for x in glob.glob(os.path.join(DOCS, "trpg", "season", "*.html")))
+        if sea_rec < len(sess):
+            errs.append("季志页的「记录」入口 %d 个，少于场次数 %d"
+                        % (sea_rec, len(sess)))
+        tlp = os.path.join(DOCS, "trpg", "timeline.html")
+        if os.path.exists(tlp):
+            n_tl = io.open(tlp, encoding="utf-8").read().count('class="tl-rec"')
+            if n_tl != len(sess):
+                errs.append("时间线「记录」入口 %d 个，应为 %d 个" % (n_tl, len(sess)))
+
+    # 3.3) markdown 加粗不能在页面上露出字面量星号（trpg/raw/ 是逐字原文，豁免）
+    leak = {}
+    for p in pages:
+        rel = os.path.relpath(p, DOCS)
+        if os.sep + "raw" + os.sep in p:
+            continue
+        txt = io.open(p, encoding="utf-8").read()
+        txt = re.sub(r"(?s)<pre\b.*?</pre>|<script\b.*?</script>|<style\b.*?</style>", "", txt)
+        hits = re.findall(r"\*\*[^*<>\n]{1,40}?\*\*", txt)
+        if hits:
+            leak[rel] = hits[:3]
+    if leak:
+        errs.append("露出 markdown 星号：%d 页（tools/polish.py 可修）例：%s"
+                    % (len(leak), list(leak.items())[:3]))
+
     # 4) 联合首页
     jp = os.path.join(DOCS, "index.html")
     if not os.path.exists(jp):

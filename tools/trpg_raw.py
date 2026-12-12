@@ -204,15 +204,27 @@ def render_page(book, entry, sess, prev, nxt, season_label):
 <nav class="crumbs"><a href="../../index.html">跑团首页</a> ·
   <a href="../index.html">跑团记录</a> · %s</nav>
 <h1>%s · 第 %d 场</h1>
+%s
 <p class="muted rec-meta">%s%s%s</p>
 <div class="rec-toc">%s</div>
 %s
 %s
 </article>""" % (
         html.escape(season_label), html.escape(season_label), entry["no"],
+        _xlink(book, entry),
         ("%s ｜ " % html.escape(rt)) if rt else "",
         " · ".join(bits) + ' · <span class="rl-pn">蓝字</span>为玩家', "" if entry["secs"] else "",
         _toc(body), body, _chapter_nav(book, entry, prev, nxt))
+
+
+def _xlink(book, entry):
+    """记录页 → 场次卡 / 季志 的反向链（2026-12-12：两层层层可达）。"""
+    slug = _slug(book["season"])
+    return ('<p class="rec-xlink">'
+            '<a href="../../session/%s-%02d.html">← 本场场次卡</a>'
+            '<span class="sep">·</span>'
+            '<a href="../../season/%s.html">本季季志 →</a></p>'
+            % (slug, entry["no"], slug))
 
 
 def _toc(body):
@@ -233,12 +245,14 @@ def render_raw_page(book, entry, sess, prev, nxt, season_label):
 <nav class="crumbs"><a href="../../index.html">跑团首页</a> ·
   <a href="../index.html">跑团记录</a> · %s</nav>
 <h1>%s · 第 %d 场 <span class="muted">原文</span></h1>
+%s
 <p class="muted rec-meta">%s原始记录逐字（带时间戳与原始账号名，未做改写）</p>
 <details class="rec-rawbox" open><summary>原文（%s 字符）· 点标题可收起</summary>
 <pre class="rawtext">%s</pre></details>
 %s
 </article>""" % (
         html.escape(season_label), html.escape(season_label), entry["no"],
+        _xlink(book, entry),
         ("%s ｜ " % html.escape(rt)) if rt else "",
         format(len(txt), ","), html.escape(txt),
         _chapter_nav(book, entry, prev, nxt, raw=True))
@@ -266,10 +280,11 @@ def render_index(books, season_meta):
                    html.escape(rt) if rt else "（时间未明）",
                    format(e["hanzi"], ","), format(e["tiao"], ",")))
         blocks.append(
-            '<section class="rec-book"><h2>%s</h2>'
-            '<p class="muted">%d 场 · %s 字</p><ol class="rec-list">%s</ol></section>'
-            % (html.escape(b["season"]), len(b["场"]),
-               format(sum(e["hanzi"] for e in b["场"]), ","), "".join(rows)))
+            '<section class="rec-book" id="%s"><h2>%s</h2>'
+            '<p class="muted rec-book-h">%d 场 · %s 字'
+            '<a href="../season/%s.html">季志 →</a></p><ol class="rec-list">%s</ol></section>'
+            % (slug, html.escape(b["season"]), len(b["场"]),
+               format(sum(e["hanzi"] for e in b["场"]), ","), slug, "".join(rows)))
     return """<article class="rec-home">
 <nav class="crumbs"><a href="../index.html">跑团首页</a> · 跑团记录</nav>
 <h1>跑团记录</h1>

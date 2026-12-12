@@ -391,20 +391,27 @@ def render_season(s, sess_of_season, all_sess):
                    len(s["summary"]), blocks))
             continue
         if pure == "场次索引" and s["index"]:
+            # 表里每行要能点到「这一场的记录」——场号取自 session 列表，顺序与索引行一致
+            rec_no = [x["no"] for x in sess_of_season]
             rows = "".join(
-                "<tr><td>%s</td><td class=\"mono\">%s</td><td>%s</td><td>%s</td></tr>"
+                "<tr><td>%s</td><td class=\"mono\">%s</td><td>%s</td><td>%s</td>"
+                "<td><a href=\"../raw/%s/%02d.html\">记录</a></td></tr>"
                 % (html.escape(r["id"]), html.escape(r["realtime"]),
-                   html.escape(r["place"]), md(r["gist"]).replace("<p>", "").replace("</p>", ""))
+                   html.escape(r["place"]), md(r["gist"]).replace("<p>", "").replace("</p>", ""),
+                   season_slug(s["name"]), rec_no[s["index"].index(r)])
                 for r in s["index"])
             table = ('<div class="tw"><table class="idx"><thead><tr>'
-                     '<th>场</th><th>现实时间</th><th>地点</th><th>一句话</th>'
+                     '<th>场</th><th>现实时间</th><th>地点</th><th>一句话</th><th>记录</th>'
                      '</tr></thead><tbody>%s</tbody></table></div>' % rows)
             cards = ('<div class="sess-grid">%s</div>' % "".join(
-                '<a class="sess-card" href="../session/%s.html"><b>第 %d 场</b>'
+                '<div class="sess-card"><a class="sess-main" href="../session/%s.html">'
+                '<b>第 %d 场</b>'
                 '<span class="mono">%s</span><span class="muted">%d 字 · 决策 %d · 骰点 %d</span></a>'
+                '<a class="sess-rec" href="../raw/%s/%02d.html" title="这一场的记录（原话）">记录</a></div>'
                 % (session_slug(x), x["no"], html.escape(
                     (x["fields"].get("realtime") or "")[:38]),
-                   x["hanzi"], x["n_decisions"], x["n_dice"])
+                   x["hanzi"], x["n_decisions"], x["n_dice"],
+                   season_slug(s["name"]), x["no"])
                 for x in sess_of_season))
             parts.append('<section class="sec" id="sec-%d"><h2>%s</h2>%s%s'
                          '<p class="back"><a href="#toc">↑ 回到目录</a></p></section>'
@@ -589,9 +596,11 @@ def render_timeline(sess, seasons):
                 rows += ('<li class="tl-item" data-wl="%s">'
                          '<a href="session/%s.html">第 %d 场</a>'
                          '<span class="tl-time mono">%s</span>'
-                         '<span class="wl wl-%s">%s</span></li>'
+                         '<span class="wl wl-%s">%s</span>'
+                         '<a class="tl-rec" href="raw/%s/%02d.html"'
+                         ' title="这一场的记录（原话）">记录</a></li>'
                          % (key, session_slug(x), x["no"], html.escape(rt),
-                            key, tier))
+                            key, tier, season_slug(x["season"]), x["no"]))
             out.append('<section class="tl-season"><h2>%s '
                        '<span class="muted">%d 场</span> '
                        '<span class="muted mono">%s</span></h2>'
@@ -614,7 +623,7 @@ def render_timeline(sess, seasons):
     return """<article class="timeline-page">
 <nav class="crumbs"><a href="index.html">跑团首页</a> · 场次志</nav>
 <h1>场次志</h1>
-<p class="muted">按**现实时间**（跑团实际发生的时刻）排列，来自记录时间戳。
+<p class="muted">按<strong>现实时间</strong>（跑团实际发生的时刻）排列，来自记录时间戳。
 游戏内时间在原作里有意模糊，故此处不作为主轴。短团另列一组，见页面末尾。</p>
 <div class="filters">
   <button data-filter="wl" data-value="">全部</button>
@@ -811,17 +820,22 @@ def render_index(sess, seasons, whitelist_note):
                             "（旧稿曾漏收）" if rec["a_format_victim"] else ""))
         else:
             dice_line = "骰点 %s 条" % format(sum(x["n_dice"] for x in items), ",")
-        return ('<a class="season-card%s" href="season/%s.html">'
+        slug = season_slug(s["name"])
+        return ('<div class="season-card%s">'
+                '<a class="sc-main" href="season/%s.html">'
                 '<h3>%s</h3>'
                 '<p class="mono">%s</p>'
                 '<p class="muted">%d 场 · %s 汉字 · 伏笔 %d 条 · %s</p>'
                 '<p class="comp">%s</p></a>'
-                % (warn, season_slug(s["name"]),
+                '<a class="sc-rec" href="raw/index.html#%s"'
+                ' title="这一季的跑团记录（原话）">记录</a></div>'
+                % (warn, slug,
                    html.escape(group_label(s["name"])),
                    html.escape(ov.get("现实时间", "—")[:46]),
                    len(items), format(sum(x["hanzi"] for x in items), ","),
                    sum(len(x["hooks"]) for x in items), dice_line,
-                   md(comp[:150]).replace("<p>", "").replace("</p>", "") if comp else "—"))
+                   md(comp[:150]).replace("<p>", "").replace("</p>", "") if comp else "—",
+                   slug))
 
     # 主线 12 季（作者指定顺序）
     main_cards = [card(s) for s in sorted(
@@ -1177,6 +1191,9 @@ REC_CSS = """
 .rec-list li a:hover{border-color:var(--accent2)}
 .rec-book{margin:1.6rem 0}
 .rec-enter a{font-size:1.05rem}
+.rec-xlink{margin:.45rem 0 .3rem;font-size:.86rem}
+.rec-xlink .sep{color:var(--muted);margin:0 .35rem}
+.rec-book-h{display:flex;flex-wrap:wrap;gap:.5rem;align-items:baseline}
 .rec-note{font-size:.85rem}
 """
 
@@ -1191,8 +1208,14 @@ TRPG_CSS = """/* 黑柩跑团 Wiki · 专有样式（共享样式见 ../assets/s
 .disc{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);
 border-radius:0 10px 10px 0;padding:.7rem .9rem;margin:1rem 0;font-size:.92rem}
 .season-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:.8rem}
-.season-card{display:block;background:var(--card);border:1px solid var(--line);
-border-radius:12px;padding:.8rem .9rem;color:var(--fg)}
+.season-card{position:relative;display:block;background:var(--card);border:1px solid var(--line); border-radius:12px;padding:.8rem .9rem 1.95rem;color:var(--fg)}
+/* 整卡可点，但卡内还有一个「记录」次级链：主链用伪元素铺满，次级链压在上层 */
+.season-card .sc-main{display:block;color:inherit}
+.season-card .sc-main:hover{text-decoration:none}
+.season-card .sc-main::after{content:"";position:absolute;inset:0;border-radius:12px}
+.season-card .sc-main:focus-visible::after{outline:2px solid var(--accent2);outline-offset:2px}
+.season-card .sc-rec{position:absolute;right:.7rem;bottom:.55rem;z-index:2;font-size:.74rem;line-height:1.5;color:var(--accent);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 .5rem}
+.season-card .sc-rec:hover{border-color:var(--accent2);text-decoration:none}
 .season-card:hover{border-color:var(--accent2);text-decoration:none}
 .season-card.warn{border-left:3px solid #d98b2b}
 .season-card h3{margin:0 0 .35rem;font-size:1.02rem}
@@ -1225,14 +1248,20 @@ table th,table td{border:1px solid var(--line);padding:.35rem .5rem;text-align:l
 vertical-align:top}
 table.kv th{width:8.5rem;color:var(--muted);font-weight:600;background:var(--bg)}
 table.idx th{background:var(--bg);color:var(--muted)}
+/* 2026-12-12 加了「记录」列：场次号与记录列不许折行，否则「第 1 场」和「记录」都会断成两行 */
+table.idx td:first-child,table.idx th:first-child{white-space:nowrap}
+table.idx td:last-child,table.idx th:last-child{white-space:nowrap;text-align:center}
 table.dice td:first-child{color:var(--muted)}
 table.dice tr.ok td:last-child{color:#4f9d69}
 table.dice tr.bad td:last-child{color:#c8553d}
 .sess-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));
 gap:.5rem;margin-top:.6rem}
-.sess-card{display:flex;flex-direction:column;gap:.15rem;background:var(--card);
-border:1px solid var(--line);border-radius:10px;padding:.5rem .6rem;color:var(--fg);
-font-size:.88rem}
+.sess-card{position:relative;display:flex;flex-direction:column;gap:.15rem;background:var(--card); border:1px solid var(--line);border-radius:10px;padding:.5rem .6rem 1.7rem;color:var(--fg); font-size:.88rem}
+.sess-card .sess-main{display:flex;flex-direction:column;gap:.15rem;color:inherit}
+.sess-card .sess-main:hover{text-decoration:none}
+.sess-card .sess-main::after{content:"";position:absolute;inset:0;border-radius:10px}
+.sess-card .sess-rec{position:absolute;right:.5rem;bottom:.35rem;z-index:2;font-size:.72rem;line-height:1.5;color:var(--accent);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 .42rem}
+.sess-card .sess-rec:hover{border-color:var(--accent2);text-decoration:none}
 .sess-card:hover{border-color:var(--accent2);text-decoration:none}
 .sess-card .mono{font-size:.78rem;color:var(--muted)}
 .sess-card .muted{font-size:.76rem}
@@ -1260,6 +1289,7 @@ ul.timeline{list-style:none;padding:0;margin:.4rem 0}
 li.tl-item{display:flex;gap:.7rem;align-items:baseline;padding:.3rem 0;
 border-bottom:1px dashed var(--line);flex-wrap:wrap}
 li.tl-item a{min-width:5.5rem}
+.tl-item a.tl-rec{min-width:0;font-size:.76rem;color:var(--accent);margin-left:.2rem}
 .tl-time{flex:1;min-width:14rem}
 .wl{font-size:.75rem;padding:.05rem .45rem;border-radius:99px;border:1px solid var(--line);
 color:var(--muted)}

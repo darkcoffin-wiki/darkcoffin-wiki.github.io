@@ -426,6 +426,10 @@ def main():
             print("[WARN] docs/records/ 不存在，且找不到源数据：")
             print("       %s" % _rec_src)
             print("       黑柩问答将只能使用 wiki 四站资料，用不上跑团原始记录。")
+    # 成品抛光：把漏出来的 markdown 加粗（元数据字段里的 **…**）转成 <strong>
+    code, out = run("polish.py")
+    print("[%s] 抛光 %s" % ("OK " if code == 0 else "FAIL", out.strip()[:120]))
+
     print(json.dumps({"joint_index_written": n}, ensure_ascii=False))
 
 
