@@ -239,7 +239,7 @@ python tools\verify_records_privacy.py   # 必跑：切片里不能有 QQ 号
 
 ## 离线包（`/app/`）
 
-把整个 wiki（2,176 个文件 / 68.8 MB）装进手机或电脑，断网也能翻——这是「黑柩 APP」的 M0 原型。
+把 wiki ＋ 游戏站（2,189 个文件 / 70.2 MB）装进手机或电脑，断网也能翻能玩——这是「黑柩 APP」的 M0 原型。
 
 - `/app/`：离线包管理页（下载全部 / 检查更新 / 清空 / 打开站点）
 - `/manifest.json`：清单（`blackcoffin-content@1`，每项带 `size` 与 `sha256`）
@@ -263,6 +263,39 @@ python tools/build_manifest.py --root docs --site wiki \
 注意：
 - GitHub Pages 对 `manifest.json` 有约 10 分钟 CDN 缓存，刚发布时可能读到旧清单；`/app/` 里的检查更新会带时间戳绕开浏览器缓存，但绕不开 CDN。
 - 页面里的表情图是 `loading="lazy"`，离线时滚到才加载——这是正常的，别误判成图丢了。
+
+### 版本包（阿里云 OSS，2026-12 起的主渠道）
+
+逐文件下载是 2,000+ 个请求，实测量级 2.5 分钟；改成「整包 + 增量包」后 10 秒级。`/app/` 只认一个入口：
+`https://darkcoffin-static.oss-cn-shanghai.aliyuncs.com/wiki-app/channels.json`
+
+```bash
+# 打版本包并上传（wiki + 游戏站，一次做完）
+python tools/build_release.py --local   # 只打本地，看产物
+python tools/build_release.py           # 打完上传
+python tools/build_release.py --prune   # 顺手清掉 OSS 上过老的版本
+python tools/build_release.py --wiki-only
+```
+
+产物（本地镜像 `E:\DSHwork\heijiu\_xx\app_release\`）：
+
+| 文件 | 作用 |
+| --- | --- |
+| `channels.json` | App 唯一入口：`latest` / `manifest` / `full` / `packs` / `fallback` |
+| `manifest.json` | 两站合并清单（`path` / `sha256` / `size`），App 拿它逐文件校验 |
+| `full/<version>.zip` | 整包（现约 25 MB：2,189 个文件收成一个流） |
+| `pack/<from>__<to>.zip` | 增量包，内含 `__pack__.json`（`deletes` + `files`） |
+
+`version` 是两站全部文件内容哈希的哈希，内容不变版本不变。App 的策略是：**从本地版本出发，把
+历史里所有 `from → latest` 的包依次套上，最终结果以最新 manifest 逐文件 sha256 为准**——所以中间
+版本怎么覆盖都不影响结果，只会影响流量。OSS 连不上时自动落到 GitHub Pages 逐文件下载（wiki 回
+wiki 站、游戏回游戏站），这条分支专门测过。
+
+- 桶的坑：这个阿里云账号**禁止把桶设成公有读**（`Put public bucket acl/policy is not allowed`），
+  所以借主站那个已公有读的 `darkcoffin-static`，用 `wiki-app/` 前缀隔离；新建私有桶匿名读 403。
+- 凭据放 `E:\DSHwork\heijiu\_xx\oss.env`（**不入库**），`tools/oss.py` 也认环境变量 `OSS_AK` / `OSS_SK`。
+- 包里两个站的位置：wiki 在 `/`，游戏站（`E:\黑柩\黑柩游戏` 根目录）在 `/game/`。游戏站只收根目录，
+  子目录一概不扫（曾经把一份陈旧的 `黑柩游戏/` 副本当成页面打进去，那 7 个文件的校验永远对不上）。
 
 ## 四个站的关系
 

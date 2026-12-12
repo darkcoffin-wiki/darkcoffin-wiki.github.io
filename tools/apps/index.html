@@ -43,13 +43,14 @@ code{background:#0f1114;border:1px solid var(--line);border-radius:5px;padding:1
   <p class="sub">把 wiki 装进这台设备：断网也能翻，有线时只下变了的文件。这是 App 的 <b>M0 原型</b>。</p>
 
   <div class="card">
-    <h2>wiki 站</h2>
+    <h2>wiki 站 ＋ 游戏站</h2>
     <p class="meta" id="site-meta">正在读清单…</p>
     <div class="bar"><i id="bar"></i></div>
     <div class="stat"><span id="prog">—</span><span id="size">—</span></div>
     <div class="row" style="margin-top:16px">
       <button class="primary" id="btn-sync" disabled>下载全部</button>
       <button id="btn-open" disabled>打开站点</button>
+      <button id="btn-game" disabled>打开游戏</button>
       <button class="ghost" id="btn-clear" disabled>清空离线</button>
     </div>
     <p class="note" id="status">首次打开需要联网。下载过程中请保持页面在前台。</p>
@@ -57,18 +58,29 @@ code{background:#0f1114;border:1px solid var(--line);border-radius:5px;padding:1
 
   <div class="card">
     <h2>怎么验</h2>
-    <p class="meta">手机上：点「下载全部」→ 等进度跑完 → 开飞行模式 → 点「打开站点」，能翻就是成了。</p>
-    <p class="note">这份页面只是原型：真 App 里三站会装在一起，还能按卷选装（比如不装 35 MB 的跑团记录）。</p>
+    <p class="meta">手机上：点「下载全部」→ 等进度跑完 → 开飞行模式 → 点「打开站点」或「打开游戏」，能翻能玩就是成了。</p>
+    <p class="note">数据源：优先 <b>阿里云 OSS</b>（整包一次下完，比按文件下快两个数量级）；OSS 连不上时自动换
+      <b>GitHub Pages</b> 逐文件下载（两个站各回各的站）。wiki 装在 <code>/</code>，游戏装在
+      <code>/game/</code>，跑团记录原文也在包里。真 App 里还能按卷选装。</p>
   </div>
 </div>
 
 <script>
-const MANIFEST = '../manifest.json';
+/* ── 渠道 ──────────────────────────────────────────────────────────
+   channels.json 是唯一入口：里面有最新版本、整包 zip、以及「从哪一版到这一版」的增量包。
+   OSS 挂了就退回 GitHub 的逐文件清单（老路子，慢但兜底）。
+   本地调试：?chan=http://127.0.0.1:8790/rel/  指到本地镜像；
+             ?chan=github  强制走 GitHub（验证兜底分支用）。          */
+const OSS_BASE = 'https://darkcoffin-static.oss-cn-shanghai.aliyuncs.com/wiki-app/';
+const GH_BASE = 'https://darkcoffin-wiki.hubingsf.cn/';
 const CONTENT_CACHE = 'bc-content';
 const META_CACHE = 'bc-control';
 const META_KEY = '/__bc_meta';
 
 const $ = (id) => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+const CHAN_PARAM = qs.get('chan');
+const FORCE = qs.has('force');
 let running = false;
 
 function fmtBytes(n) {
@@ -77,11 +89,12 @@ function fmtBytes(n) {
   if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
   return (n / 1073741824).toFixed(2) + ' GB';
 }
-function setStatus(text) { $('status').textContent = text; }
+function fmtSpeed(bps) { return bps > 0 ? fmtBytes(bps) + '/s' : '—'; }
+function setStatus(t) { $('status').textContent = t; }
 function setBar(done, total) {
-  const pct = total ? Math.round((done / total) * 100) : 0;
+  const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
   $('bar').style.width = pct + '%';
-  $('prog').textContent = total ? pct + '%　' + done + ' / ' + total : '—';
+  $('prog').textContent = total ? pct + '%' : '—';
 }
 
 async function readMeta() {
@@ -95,7 +108,6 @@ async function writeMeta(obj) {
   const c = await caches.open(META_CACHE);
   await c.put(META_KEY, new Response(JSON.stringify(obj), { headers: { 'content-type': 'application/json' } }));
 }
-
 async function enableSW() {
   const c = await caches.open(META_CACHE);
   await c.put('/__bc_active', new Response('1'));
@@ -104,78 +116,280 @@ async function enableSW() {
   }
 }
 
+/* 带超时和重试的 fetch：这台网络到 OSS 时不时抽风，一次失败不算失败 */
+async function getJSON(url, tries = 3, ms = 15000) {
+  let last;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const ctl = new AbortController();
+      const t = setTimeout(() => ctl.abort(), ms);
+      const r = await fetch(url, { cache: 'no-store', signal: ctl.signal });
+      clearTimeout(t);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } catch (e) { last = e; await new Promise((s) => setTimeout(s, 800 * (i + 1))); }
+  }
+  throw last;
+}
+
+/* ── 极简 zip 读取（只用浏览器自带的 DecompressionStream，不引第三方库）──
+   思路：末尾找目录 → 逐条取本地头里的数据区 → deflate-raw 解压。
+   全站在一个会话里按需解，内存里同时只有一个条目。                    */
+async function openZip(blob) {
+  const tailLen = Math.min(blob.size, 65557 + 22);
+  const tail = new DataView(await blob.slice(blob.size - tailLen).arrayBuffer());
+  let eocd = -1;
+  for (let i = tail.byteLength - 22; i >= 0; i--) {
+    if (tail.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('不是 zip（找不到目录结尾）');
+  const count = tail.getUint16(eocd + 10, true);
+  const cdSize = tail.getUint32(eocd + 12, true);
+  const cdOff = tail.getUint32(eocd + 16, true);
+  const cd = new DataView(await blob.slice(cdOff, cdOff + cdSize).arrayBuffer());
+  const entries = [];
+  const dec = new TextDecoder();
+  let p = 0;
+  for (let i = 0; i < count; i++) {
+    if (cd.getUint32(p, true) !== 0x02014b50) throw new Error('zip 目录损坏');
+    const method = cd.getUint16(p + 10, true);
+    const compSize = cd.getUint32(p + 20, true);
+    const nameLen = cd.getUint16(p + 28, true);
+    const extraLen = cd.getUint16(p + 30, true);
+    const commentLen = cd.getUint16(p + 32, true);
+    const localOff = cd.getUint32(p + 42, true);
+    const name = dec.decode(new Uint8Array(cd.buffer, p + 46, nameLen));
+    entries.push({ name, method, compSize, localOff });
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  return {
+    entries,
+    async read(e) {
+      const lh = new DataView(await blob.slice(e.localOff, e.localOff + 30).arrayBuffer());
+      if (lh.getUint32(0, true) !== 0x04034b50) throw new Error('zip 条目损坏：' + e.name);
+      const start = e.localOff + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
+      const raw = blob.slice(start, start + e.compSize);
+      if (e.method === 0) return await raw.arrayBuffer();
+      if (e.method !== 8) throw new Error('不支持的压缩方式 ' + e.method);
+      const ds = new DecompressionStream('deflate-raw');
+      const stream = raw.stream().pipeThrough(ds);
+      return await new Response(stream).arrayBuffer();
+    },
+  };
+}
+
+async function sha256Hex(buf) {
+  const d = await crypto.subtle.digest('SHA-256', buf);
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+function mimeOf(path) {
+  const e = (path.split('.').pop() || '').toLowerCase();
+  return { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8',
+    json: 'application/json; charset=utf-8', txt: 'text/plain; charset=utf-8', md: 'text/markdown; charset=utf-8',
+    png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif',
+    svg: 'image/svg+xml', ico: 'image/x-icon', woff2: 'font/woff2' }[e] || 'application/octet-stream';
+}
+
+/* 下载一个 zip 并写进缓存。verify 传 manifest 的 path→sha256 时逐文件校验。 */
+async function applyZip(url, expectedBytes, verify, onBytes) {
+  const r = await fetch(url, { cache: 'no-store' });
+  if (!r.ok) throw new Error('取包失败 HTTP ' + r.status);
+  const total = Number(r.headers.get('content-length')) || expectedBytes || 0;
+  const blob = await r.blob();
+  if (expectedBytes && blob.size !== expectedBytes) throw new Error('包大小不符：' + blob.size + ' ≠ ' + expectedBytes);
+
+  const zip = await openZip(blob);
+  const cache = await caches.open(CONTENT_CACHE);
+  const deleted = [];
+  let written = 0, bad = 0, processed = 0;
+
+  for (const e of zip.entries) {
+    if (e.name === '__pack__.json') {
+      const meta = JSON.parse(new TextDecoder().decode(await zip.read(e)));
+      for (const p of meta.deletes || []) { await cache.delete(p); deleted.push(p); }
+      processed += e.compSize; onBytes(processed, total);
+      continue;
+    }
+    const buf = await zip.read(e);
+    if (verify) {
+      const want = verify[e.name];
+      if (!want) { bad++; continue; }           // 不在最新清单里：跳过（旧残余）
+      if (await sha256Hex(buf) !== want) { bad++; continue; }
+    }
+    await cache.put('/' + e.name, new Response(buf, { headers: { 'content-type': mimeOf(e.name) } }));
+    written++;
+    processed += e.compSize + e.name.length;
+    onBytes(processed, total);
+  }
+  return { written, bad, deleted, bytes: blob.size };
+}
+
+/* 老路子：按 manifest 逐文件下（OSS 挂了时兜底） */
+async function applyPerFile(man, local) {
+  const cache = await caches.open(CONTENT_CACHE);
+  const todo = man.files.filter((f) => local[f.path] !== f.sha256);
+  const sz = (f) => f.bytes || f.size || 0;
+  const todoBytes = todo.reduce((s, f) => s + sz(f), 0);
+  let done = 0, bytes = 0; const failed = [];
+  const queue = todo.slice();
+  const LOCAL = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+  const WIKI_BASE = LOCAL ? location.origin + '/' : (man.base || './');
+  const GAME_BASE = LOCAL ? location.origin + '/game/' : (man.game_base || 'https://darkcoffin-game.hubingsf.cn/');
+  const baseFor = (p) => p.startsWith('game/') ? GAME_BASE : WIKI_BASE;
+  const urlFor = (p) => baseFor(p) + (p.startsWith('game/') ? p.slice(5) : p);
+  const t0 = Date.now();
+  async function worker() {
+    while (queue.length) {
+      const f = queue.shift();
+      try {
+        const u = new URL(urlFor(f.path));
+        u.searchParams.set('bcraw', Date.now());
+        const r = await fetch(u.href, { cache: 'no-store' });
+        if (!r.ok) throw new Error(r.status);
+        // 缓存键一律用包里路径（/game/xxx），别拿站上的 pathname，否则两站会互相覆盖
+        await cache.put('/' + f.path, r);
+        bytes += sz(f); local[f.path] = f.sha256;
+      } catch (e) { failed.push(f.path); }
+      done++;
+      if (done % 25 === 0) await writeMeta({ version: null, files: local, savedAt: Date.now() });
+      if (done % 3 === 0 || done === todo.length) {
+        setBar(done, todo.length);
+        $('size').textContent = fmtBytes(bytes) + ' / ' + fmtBytes(todoBytes) + '　' +
+          fmtSpeed(bytes / Math.max(0.5, (Date.now() - t0) / 1000));
+      }
+    }
+  }
+  await Promise.all([...Array(8)].map(worker));
+  return { failed, todo };
+}
+
+/* 在 channels 的 packs 里找出 本地版本 → 最新版本 的一条链 */
+function planChain(ch, from) {
+  if (!from || from === ch.latest) return from === ch.latest ? [] : null;
+  const byFrom = {};
+  for (const p of ch.packs || []) byFrom[p.from] = p;
+  const chain = []; const seen = new Set(); let cur = from;
+  while (cur !== ch.latest) {
+    const p = byFrom[cur];
+    if (!p || seen.has(p.to)) return null;
+    seen.add(p.to); chain.push(p); cur = p.to;
+    if (chain.length > 40) return null;
+  }
+  return chain;
+}
+
 async function sync() {
   if (running) return;
   running = true;
   $('btn-sync').disabled = true;
+  const t0 = Date.now();
   try {
-    const res = await fetch(MANIFEST + '?t=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) throw new Error('清单取不到：' + res.status);
-    const man = await res.json();
-    $('site-meta').textContent = man.count + ' 个文件 · ' + fmtBytes(man.total_size) + ' · 版本 ' + man.version;
-
-    const meta = await readMeta() || { files: {} };
+    const meta = (await readMeta()) || { version: null, files: {} };
     const local = meta.files || {};
-    const todo = man.files.filter((f) => local[f.path] !== f.sha256);
-    const stale = Object.keys(local).filter((p) => !man.files.some((f) => f.path === p));
+    let ch = null, channel = 'github';
 
-    if (!todo.length && !stale.length) {
-      setBar(1, 1); $('prog').textContent = '已是最新';
-      $('size').textContent = man.count + ' 个文件 · ' + fmtBytes(man.total_size);
-      await enableSW();
-      $('btn-open').disabled = false; $('btn-clear').disabled = false;
-      setStatus('本地包与线上一致（版本 ' + man.version + '）。');
-      return;
-    }
-
-    const cache = await caches.open(CONTENT_CACHE);
-    const todoBytes = todo.reduce((s, f) => s + f.size, 0);
-    setStatus('正在更新：' + todo.length + ' 个文件，' + fmtBytes(todoBytes) + '。');
-    $('size').textContent = fmtBytes(todoBytes);
-
-    let done = 0, bytes = 0, failed = [];
-    const queue = todo.slice();
-    // 本地调试时清单里的 base 指向线上域名，这里改回本地，免得从线上下 68 MB
-    const base = (location.hostname === '127.0.0.1' || location.hostname === 'localhost')
-      ? location.origin + '/' : (man.base || '../');
-
-    async function worker() {
-      while (queue.length) {
-        const f = queue.shift();
-        try {
-          const u = new URL(f.path, base);
-          u.searchParams.set('bcraw', Date.now());
-          const r = await fetch(u.href, { cache: 'no-store' });
-          if (!r.ok) throw new Error(r.status);
-          await cache.put(new URL(f.path, base).pathname, r);
-          bytes += f.size;
-          local[f.path] = f.sha256;
-        } catch (e) {
-          failed.push(f.path);
-        }
-        done++;
-        // 边下边记账：中途关掉页面，下次只补没下完的
-        if (done % 25 === 0) await writeMeta({ version: null, files: local, savedAt: Date.now() });
-        if (done % 3 === 0 || done === todo.length) {
-          setBar(done, todo.length);
-          $('size').textContent = fmtBytes(bytes) + ' / ' + fmtBytes(todoBytes);
-        }
+    if (CHAN_PARAM !== 'github') {
+      const ossBase = /^https?:/.test(CHAN_PARAM || '') ? CHAN_PARAM : OSS_BASE;
+      setStatus('正在试阿里云 OSS…');
+      try {
+        // 探测要快：连不上就 16 秒内放弃，别让人对着转圈等
+        ch = await getJSON(ossBase + 'channels.json?t=' + Date.now(), 2, 7000);
+        channel = 'oss';
+        ch._base = ossBase;
+      } catch (e) {
+        setStatus('OSS 连不上（' + (e.message || e) + '），改用 GitHub 逐文件下载…');
       }
     }
 
-    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker(), worker(), worker()]);
+    /* —— 分支 A：整包 / 增量包 —— */
+    if (ch) {
+      $('site-meta').textContent = ch.files + ' 个文件 · ' + fmtBytes(ch.total_size) +
+        ' · 版本 ' + ch.latest + ' · 包 ' + fmtBytes(ch.full.bytes);
+      if (!FORCE && meta.version === ch.latest) {
+        setBar(1, 1); $('prog').textContent = '已是最新';
+        $('size').textContent = ch.files + ' 个文件';
+        await enableSW();
+        $('btn-open').disabled = $('btn-game').disabled = false; $('btn-clear').disabled = false;
+        setStatus('本地包与线上一致（版本 ' + ch.latest + '）。');
+        return;
+      }
+      const man = await getJSON(ch._base + 'manifest.json?t=' + Date.now());
+      const verify = {};
+      for (const f of man.files) verify[f.path] = f.sha256;
 
+      const chain = planChain(ch, meta.version);
+      const useFull = !chain || !chain.length;
+      const bytes = useFull ? ch.full.bytes : chain.reduce((s, p) => s + p.bytes, 0);
+      setStatus((useFull ? '正在下载整包 ' : '正在下载 ' + chain.length + ' 个增量包，共 ') +
+        fmtBytes(bytes) + '…');
+      $('size').textContent = fmtBytes(bytes);
+      let doneBytes = 0;
+      const onBytes = (n) => {
+        setBar(Math.min(1, 0.05 + 0.95 * (n / Math.max(1, bytes))), 1);
+        $('prog').textContent = fmtBytes(n) + ' / ' + fmtBytes(bytes);
+        const secs = Math.max(0.5, (Date.now() - t0) / 1000);
+        $('size').textContent = fmtBytes(bytes) + '　' + fmtSpeed(n / secs);
+      };
+
+      let written = 0, bad = 0;
+      if (useFull) {
+        const res = await applyZip(ch._base + ch.full.file, ch.full.bytes, verify, onBytes);
+        written = res.written; bad = res.bad;
+        if (bad || written !== man.files.length) {
+          throw new Error('整包校验没过：' + written + '/' + man.files.length + '，坏 ' + bad);
+        }
+      } else {
+        for (const p of chain) {
+          const before = doneBytes;
+          const res = await applyZip(ch._base + p.file, p.bytes, verify, (n) => onBytes(before + n));
+          written += res.written; bad += res.bad; doneBytes = before + p.bytes;
+        }
+        if (bad) throw new Error('增量包里有 ' + bad + ' 个文件校验失败，包可能被截断');
+      }
+
+      // 清单里没有的旧文件一律清掉（覆盖式收敛：最终状态只由最新 manifest 决定）
+      {
+        const cache = await caches.open(CONTENT_CACHE);
+        const keep = new Set(Object.keys(verify).map((p) => '/' + p));
+        for (const req of await cache.keys()) {
+          const path = new URL(req.url).pathname;
+          if (!keep.has(path) && path !== '/' && !path.includes('__')) await cache.delete(req);
+        }
+        const left = (await cache.keys()).length;
+        if (left !== man.files.length) {
+          throw new Error('本地文件数不对：' + left + ' ≠ ' + man.files.length);
+        }
+      }
+      await writeMeta({ version: ch.latest, files: verify, savedAt: Date.now() });
+      await enableSW();
+      $('btn-open').disabled = $('btn-game').disabled = false; $('btn-clear').disabled = false;
+      setBar(1, 1); $('prog').textContent = '已是最新';
+      const secs = ((Date.now() - t0) / 1000).toFixed(1);
+      setStatus('完成：' + man.files.length + ' 个文件，用 ' + secs + ' 秒（' +
+        (channel === 'oss' ? '阿里云 OSS' : 'GitHub') + '）。');
+      return;
+    }
+
+    /* —— 分支 B：GitHub 逐文件兜底 —— */
+    const ghManifest = (location.hostname === '127.0.0.1' || location.hostname === 'localhost')
+      ? location.origin + '/manifest.json' : GH_BASE + 'manifest.json';
+    const man = await getJSON(ghManifest + '?t=' + Date.now());
+    $('site-meta').textContent = man.count + ' 个文件 · ' + fmtBytes(man.total_size) +
+      ' · 版本 ' + man.version + '（GitHub 兜底）';
+    setStatus('正在从 GitHub 逐文件下载…');
+    const res = await applyPerFile(man, local);
+    const stale = Object.keys(local).filter((p) => !man.files.some((f) => f.path === p));
+    const cache = await caches.open(CONTENT_CACHE);
     for (const p of stale) await cache.delete(p);
-
-    // 有失败就不要把 version 记成同步完成，否则下次会误报「已是最新」
-    await writeMeta({ version: failed.length ? null : man.version, files: local, savedAt: Date.now() });
+    await writeMeta({ version: res.failed.length ? null : man.version, files: local, savedAt: Date.now() });
     await enableSW();
-
-    $('btn-open').disabled = false; $('btn-clear').disabled = false;
-    setStatus(failed.length
-      ? '完成，但有 ' + failed.length + ' 个文件失败（可再点一次更新）。'
-      : '下载完成，已可离线使用。');
+    $('btn-open').disabled = $('btn-game').disabled = false; $('btn-clear').disabled = false;
+    setBar(1, 1); $('prog').textContent = '已是最新';
+    setStatus(res.failed.length
+      ? '完成，但有 ' + res.failed.length + ' 个文件失败（可再点一次）。'
+      : '下载完成（GitHub 兜底渠道），已可离线使用。');
   } catch (e) {
+    $('btn-open').disabled = $('btn-game').disabled = false;
     setStatus('出错了：' + (e && e.message ? e.message : e));
   } finally {
     running = false;
@@ -184,61 +398,65 @@ async function sync() {
 }
 
 async function clearAll() {
-  const names = await caches.keys();
-  for (const n of names) {
-    if (n === 'bc-content') await caches.delete(n);
-  }
+  await caches.delete(CONTENT_CACHE);
   await caches.delete(META_CACHE);
   setBar(0, 0);
   $('prog').textContent = '—'; $('size').textContent = '—';
-  $('btn-open').disabled = true; $('btn-clear').disabled = true;
+  $('btn-open').disabled = $('btn-game').disabled = true; $('btn-clear').disabled = true;
   setStatus('已清空离线内容。');
 }
 
 async function boot() {
   if ('serviceWorker' in navigator) {
-    try { await navigator.serviceWorker.register('../sw.js'); } catch (e) { /* 本地 file:// 下会失败，忽略 */ }
+    try { await navigator.serviceWorker.register('../sw.js'); } catch (e) { /* file:// 下会失败，忽略 */ }
   }
   const meta = await readMeta();
+  let ch = null;
   try {
-    const res = await fetch(MANIFEST + '?t=' + Date.now(), { cache: 'no-store' });
-    const man = await res.json();
-    $('site-meta').textContent = man.count + ' 个文件 · ' + fmtBytes(man.total_size) + ' · 版本 ' + man.version;
-    if (meta && meta.version === man.version) {
+    if (CHAN_PARAM !== 'github') {
+      const ossBase = /^https?:/.test(CHAN_PARAM || '') ? CHAN_PARAM : OSS_BASE;
+      ch = await getJSON(ossBase + 'channels.json?t=' + Date.now(), 1, 6000);
+    }
+  } catch (e) { ch = null; }
+
+  if (ch) {
+    $('site-meta').textContent = ch.files + ' 个文件 · ' + fmtBytes(ch.total_size) +
+      ' · 版本 ' + ch.latest + ' · 整包 ' + fmtBytes(ch.full.bytes);
+    if (meta && meta.version === ch.latest) {
       $('btn-sync').textContent = '检查更新';
-      $('btn-open').disabled = false; $('btn-clear').disabled = false;
+      $('btn-open').disabled = $('btn-game').disabled = false; $('btn-clear').disabled = false;
       setBar(1, 1); $('prog').textContent = '已下载';
-      $('size').textContent = man.count + ' 个文件 · ' + fmtBytes(man.total_size);
-      setStatus('本地已有一份完整的包。');
+      $('size').textContent = ch.files + ' 个文件';
+      setStatus('本地已有一份完整的包（版本 ' + meta.version + '）。');
       await enableSW();
     } else if (meta) {
       $('btn-sync').textContent = '有更新，下载';
-      $('btn-open').disabled = false; $('btn-clear').disabled = false;
-      setStatus('线上有新版内容，可以只下变动的部分。');
+      $('btn-open').disabled = $('btn-game').disabled = false; $('btn-clear').disabled = false;
+      setStatus('线上有新版内容，只下变动的部分。');
     } else {
       $('btn-sync').textContent = '下载全部';
-      setStatus('还没有离线内容。' + fmtBytes(man.total_size) + '，一次下完以后只下增量。');
+      setStatus('还没有离线内容。整包 ' + fmtBytes(ch.full.bytes) + '（压缩后），一次下完以后只下增量。');
     }
     $('btn-sync').disabled = false;
-  } catch (e) {
-    $('site-meta').textContent = '离线，读不到清单';
-    $('prog').textContent = '—';
+  } else {
+    $('site-meta').textContent = 'OSS 读不到清单，将用 GitHub 兜底';
+    $('btn-sync').textContent = meta ? '检查更新' : '下载全部';
+    $('btn-sync').disabled = false;
     if (meta) {
-      $('btn-open').disabled = false; $('btn-clear').disabled = false;
-      $('btn-sync').textContent = '检查更新';
+      $('btn-open').disabled = $('btn-game').disabled = false; $('btn-clear').disabled = false;
       setBar(1, 1); $('prog').textContent = '已下载';
       setStatus('当前离线，但本地有一份包（版本 ' + meta.version + '），可以直接打开。');
       await enableSW();
     } else {
-      setStatus('联网后才能下载。');
+      setStatus('连不上 OSS；点下载会走 GitHub 逐文件渠道（慢一些）。');
     }
   }
-  // 自测口径：?autosync=1 时打开即下载（正常用不到）
-  if (new URLSearchParams(location.search).has('autosync')) sync();
+  if (qs.has('autosync')) sync();
 }
 
 $('btn-sync').addEventListener('click', sync);
 $('btn-open').addEventListener('click', () => { location.href = '../index.html'; });
+$('btn-game').addEventListener('click', () => { location.href = '../game/index.html'; });
 $('btn-clear').addEventListener('click', clearAll);
 boot();
 </script>
