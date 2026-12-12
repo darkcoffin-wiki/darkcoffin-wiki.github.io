@@ -391,6 +391,34 @@ def build_ask():
     return n
 
 
+def build_app():
+    """把 tools/apps/ 的离线管理页与 Service Worker 分发到 docs/。
+
+    源码放在 tools/apps/ 而不是直接写在 docs/ 里，这样 `build_all.py --clean`
+    清空 docs/ 之后能原样重建（和 tools/ask/ 一个规矩）。
+
+    产出：
+      docs/sw.js               —— Service Worker（默认零干预，用户点过「启用离线」才接管）
+      docs/app/index.html      —— 离线包管理页（下载 / 增量更新 / 清空）
+      docs/app/offline.html    —— 断网且没下载过时的兜底页
+    """
+    src = os.path.join(W, "tools", "apps")
+    if not os.path.isdir(src):
+        return 0
+    pairs = [
+        ("sw.js", os.path.join(DOCS, "sw.js")),
+        ("index.html", os.path.join(DOCS, "app", "index.html")),
+        ("offline.html", os.path.join(DOCS, "app", "offline.html")),
+    ]
+    n = 0
+    for name, dst in pairs:
+        p = os.path.join(src, name)
+        if not os.path.exists(p):
+            continue
+        n += write_if_changed(dst, io.open(p, encoding="utf-8").read())
+    return n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--clean", action="store_true")
@@ -410,6 +438,7 @@ def main():
     n += write_if_changed(os.path.join(DOCS, "index.html"), joint_index())
     n += write_if_changed(os.path.join(DOCS, "assets", "joint.css"), JOINT_CSS)
     n += build_ask()
+    n += build_app()
 
     # 跑团原始记录（docs/records/）不在每次构建范围内：
     # 它由 tools/build_records.py 从本地大文件生成（14 MB，153 个文件），
@@ -429,6 +458,13 @@ def main():
     # 成品抛光：把漏出来的 markdown 加粗（元数据字段里的 **…**）转成 <strong>
     code, out = run("polish.py")
     print("[%s] 抛光 %s" % ("OK " if code == 0 else "FAIL", out.strip()[:120]))
+
+    # 离线包清单：必须放在最后，前面所有页面都已写完，哈希才是最终内容的哈希
+    code, out = run("build_manifest.py", "--root", "docs", "--site", "wiki",
+                    "--base", "https://darkcoffin-wiki.hubingsf.cn/",
+                    "--out", "docs/manifest.json", "--exclude",
+                    "manifest.json", "CNAME", ".nojekyll")
+    print("[%s] 离线清单 %s" % ("OK " if code == 0 else "FAIL", out.strip()[:160]))
 
     print(json.dumps({"joint_index_written": n}, ensure_ascii=False))
 

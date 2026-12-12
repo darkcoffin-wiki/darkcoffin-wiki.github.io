@@ -237,6 +237,33 @@ python tools\verify_records_privacy.py   # 必跑：切片里不能有 QQ 号
   点结果可**直接跳到页面对应字段或小节**（靠 `f-*` / `beat-*` 锚点）。
   gzip 后仅 131 KB（GitHub Pages 自动压缩）
 
+## 离线包（`/app/`）
+
+把整个 wiki（2,176 个文件 / 68.8 MB）装进手机或电脑，断网也能翻——这是「黑柩 APP」的 M0 原型。
+
+- `/app/`：离线包管理页（下载全部 / 检查更新 / 清空 / 打开站点）
+- `/manifest.json`：清单（`blackcoffin-content@1`，每项带 `size` 与 `sha256`）
+- `/sw.js`：Service Worker，**默认零干预**——只有用户在 `/app/` 点过「下载」，它才接管请求；普通访客完全不受影响
+
+```bash
+# 构建时自动生成（build_all.py 的最后一步），也可以单独跑
+python tools/build_manifest.py --root docs --site wiki \
+  --base https://darkcoffin-wiki.hubingsf.cn/ --out docs/manifest.json \
+  --exclude manifest.json CNAME .nojekyll
+```
+
+`version` 是「所有文件内容哈希的哈希」：内容没变它就不变，所以每次构建都跑也不会制造假更新。
+客户端拿 `version` 比对，只会下载变了的那几个文件（实测：换 3 个文件时只下 13 KB）。
+
+源码在 `tools/apps/`，由 `build_all.py` 分发到 `docs/`——这样 `build_all.py --clean` 不会把它清掉。
+
+**怎么验**：手机上开 `https://darkcoffin-wiki.hubingsf.cn/app/` → 点「下载全部」（可放后台，别锁屏）
+→ 打开飞行模式 → 点「打开站点」。能翻、图能出就是成了。
+
+注意：
+- GitHub Pages 对 `manifest.json` 有约 10 分钟 CDN 缓存，刚发布时可能读到旧清单；`/app/` 里的检查更新会带时间戳绕开浏览器缓存，但绕不开 CDN。
+- 页面里的表情图是 `loading="lazy"`，离线时滚到才加载——这是正常的，别误判成图丢了。
+
 ## 四个站的关系
 
 （联合首页也有一节同内容的说明）

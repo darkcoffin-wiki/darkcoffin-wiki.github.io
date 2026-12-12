@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>黑柩 · 离线包</title>
+<style>
+:root{
+  --bg:#14161a; --panel:#1b1e23; --panel2:#22262c; --line:#2c3138;
+  --fg:#d8dbe0; --dim:#8b9099; --accent:#c8643c; --ok:#5f9b6d; --warn:#c9a227;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC",sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:.5px}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 14px}
+.card h2{margin:0 0 4px;font-size:17px}
+.card .meta{color:var(--dim);font-size:12.5px;margin:0 0 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--fg);
+  padding:9px 16px;border-radius:9px;font-size:14px;cursor:pointer}
+button:hover:not(:disabled){border-color:#3b424b}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.ghost{background:transparent}
+.bar{height:6px;background:#2a2f36;border-radius:99px;overflow:hidden;margin:14px 0 8px}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.stat{color:var(--dim);font-size:12.5px;display:flex;justify-content:space-between;gap:12px}
+.stat b{color:var(--fg);font-weight:600}
+.tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim)}
+.tag.ok{color:var(--ok);border-color:#33513c}
+.tag.warn{color:var(--warn);border-color:#4a3f18}
+.note{color:var(--dim);font-size:12.5px;margin:14px 0 0;border-top:1px dashed var(--line);padding-top:12px}
+code{background:#0f1114;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>黑柩 · 离线包</h1>
+  <p class="sub">把 wiki 装进这台设备：断网也能翻，有线时只下变了的文件。这是 App 的 <b>M0 原型</b>。</p>
+
+  <div class="card">
+    <h2>wiki 站</h2>
+    <p class="meta" id="site-meta">正在读清单…</p>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="stat"><span id="prog">—</span><span id="size">—</span></div>
+    <div class="row" style="margin-top:16px">
+      <button class="primary" id="btn-sync" disabled>下载全部</button>
+      <button id="btn-open" disabled>打开站点</button>
+      <button class="ghost" id="btn-clear" disabled>清空离线</button>
+    </div>
+    <p class="note" id="status">首次打开需要联网。下载过程中请保持页面在前台。</p>
+  </div>
+
+  <div class="card">
+    <h2>怎么验</h2>
+    <p class="meta">手机上：点「下载全部」→ 等进度跑完 → 开飞行模式 → 点「打开站点」，能翻就是成了。</p>
+    <p class="note">这份页面只是原型：真 App 里三站会装在一起，还能按卷选装（比如不装 35 MB 的跑团记录）。</p>
+  </div>
+</div>
+
+<script>
+const MANIFEST = '../manifest.json';
+const CONTENT_CACHE = 'bc-content';
+const META_CACHE = 'bc-control';
+const META_KEY = '/__bc_meta';
+
+const $ = (id) => document.getElementById(id);
+let running = false;
+
+function fmtBytes(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(0) + ' KB';
+  if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+  return (n / 1073741824).toFixed(2) + ' GB';
+}
+function setStatus(text) { $('status').textContent = text; }
+function setBar(done, total) {
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  $('bar').style.width = pct + '%';
+  $('prog').textContent = total ? pct + '%　' + done + ' / ' + total : '—';
+}
+
+async function readMeta() {
+  try {
+    const c = await caches.open(META_CACHE);
+    const r = await c.match(META_KEY);
+    return r ? await r.json() : null;
+  } catch (e) { return null; }
+}
+async function writeMeta(obj) {
+  const c = await caches.open(META_CACHE);
+  await c.put(META_KEY, new Response(JSON.stringify(obj), { headers: { 'content-type': 'application/json' } }));
+}
+
+async function enableSW() {
+  const c = await caches.open(META_CACHE);
+  await c.put('/__bc_active', new Response('1'));
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+    navigator.serviceWorker.controller.postMessage({ type: 'bc:enable' });
+  }
+}
+
+async function sync() {
+  if (running) return;
+  running = true;
+  $('btn-sync').disabled = true;
+  try {
+    const res = await fetch(MANIFEST + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('清单取不到：' + res.status);
+    const man = await res.json();
+    $('site-meta').textContent = man.count + ' 个文件 · ' + fmtBytes(man.total_size) + ' · 版本 ' + man.version;
+
+    const meta = await readMeta() || { files: {} };
+    const local = meta.files || {};
+    const todo = man.files.filter((f) => local[f.path] !== f.sha256);
+    const stale = Object.keys(local).filter((p) => !man.files.some((f) => f.path === p));
+
+    if (!todo.length && !stale.length) {
+      setBar(1, 1); $('prog').textContent = '已是最新';
+      $('size').textContent = man.count + ' 个文件 · ' + fmtBytes(man.total_size);
+      await enableSW();
+      $('btn-open').disabled = false; $('btn-clear').disabled = false;
+      setStatus('本地包与线上一致（版本 ' + man.version + '）。');
+      return;
+    }
+
+    const cache = await caches.open(CONTENT_CACHE);
+    const todoBytes = todo.reduce((s, f) => s + f.size, 0);
+    setStatus('正在更新：' + todo.length + ' 个文件，' + fmtBytes(todoBytes) + '。');
+    $('size').textContent = fmtBytes(todoBytes);
+
+    let done = 0, bytes = 0, failed = [];
+    const queue = todo.slice();
+    // 本地调试时清单里的 base 指向线上域名，这里改回本地，免得从线上下 68 MB
+    const base = (location.hostname === '127.0.0.1' || location.hostname === 'localhost')
+      ? location.origin + '/' : (man.base || '../');
+
+    async function worker() {
+      while (queue.length) {
+        const f = queue.shift();
+        try {
+          const u = new URL(f.path, base);
+          u.searchParams.set('bcraw', Date.now());
+          const r = await fetch(u.href, { cache: 'no-store' });
+          if (!r.ok) throw new Error(r.status);
+          await cache.put(new URL(f.path, base).pathname, r);
+          bytes += f.size;
+          local[f.path] = f.sha256;
+        } catch (e) {
+          failed.push(f.path);
+        }
+        done++;
+        // 边下边记账：中途关掉页面，下次只补没下完的
+        if (done % 25 === 0) await writeMeta({ version: null, files: local, savedAt: Date.now() });
+        if (done % 3 === 0 || done === todo.length) {
+          setBar(done, todo.length);
+          $('size').textContent = fmtBytes(bytes) + ' / ' + fmtBytes(todoBytes);
+        }
+      }
+    }
+
+    await Promise.all([worker(), worker(), worker(), worker(), worker(), worker(), worker(), worker()]);
+
+    for (const p of stale) await cache.delete(p);
+
+    // 有失败就不要把 version 记成同步完成，否则下次会误报「已是最新」
+    await writeMeta({ version: failed.length ? null : man.version, files: local, savedAt: Date.now() });
+    await enableSW();
+
+    $('btn-open').disabled = false; $('btn-clear').disabled = false;
+    setStatus(failed.length
+      ? '完成，但有 ' + failed.length + ' 个文件失败（可再点一次更新）。'
+      : '下载完成，已可离线使用。');
+  } catch (e) {
+    setStatus('出错了：' + (e && e.message ? e.message : e));
+  } finally {
+    running = false;
+    $('btn-sync').disabled = false;
+  }
+}
+
+async function clearAll() {
+  const names = await caches.keys();
+  for (const n of names) {
+    if (n === 'bc-content') await caches.delete(n);
+  }
+  await caches.delete(META_CACHE);
+  setBar(0, 0);
+  $('prog').textContent = '—'; $('size').textContent = '—';
+  $('btn-open').disabled = true; $('btn-clear').disabled = true;
+  setStatus('已清空离线内容。');
+}
+
+async function boot() {
+  if ('serviceWorker' in navigator) {
+    try { await navigator.serviceWorker.register('../sw.js'); } catch (e) { /* 本地 file:// 下会失败，忽略 */ }
+  }
+  const meta = await readMeta();
+  try {
+    const res = await fetch(MANIFEST + '?t=' + Date.now(), { cache: 'no-store' });
+    const man = await res.json();
+    $('site-meta').textContent = man.count + ' 个文件 · ' + fmtBytes(man.total_size) + ' · 版本 ' + man.version;
+    if (meta && meta.version === man.version) {
+      $('btn-sync').textContent = '检查更新';
+      $('btn-open').disabled = false; $('btn-clear').disabled = false;
+      setBar(1, 1); $('prog').textContent = '已下载';
+      $('size').textContent = man.count + ' 个文件 · ' + fmtBytes(man.total_size);
+      setStatus('本地已有一份完整的包。');
+      await enableSW();
+    } else if (meta) {
+      $('btn-sync').textContent = '有更新，下载';
+      $('btn-open').disabled = false; $('btn-clear').disabled = false;
+      setStatus('线上有新版内容，可以只下变动的部分。');
+    } else {
+      $('btn-sync').textContent = '下载全部';
+      setStatus('还没有离线内容。' + fmtBytes(man.total_size) + '，一次下完以后只下增量。');
+    }
+    $('btn-sync').disabled = false;
+  } catch (e) {
+    $('site-meta').textContent = '离线，读不到清单';
+    $('prog').textContent = '—';
+    if (meta) {
+      $('btn-open').disabled = false; $('btn-clear').disabled = false;
+      $('btn-sync').textContent = '检查更新';
+      setBar(1, 1); $('prog').textContent = '已下载';
+      setStatus('当前离线，但本地有一份包（版本 ' + meta.version + '），可以直接打开。');
+      await enableSW();
+    } else {
+      setStatus('联网后才能下载。');
+    }
+  }
+  // 自测口径：?autosync=1 时打开即下载（正常用不到）
+  if (new URLSearchParams(location.search).has('autosync')) sync();
+}
+
+$('btn-sync').addEventListener('click', sync);
+$('btn-open').addEventListener('click', () => { location.href = '../index.html'; });
+$('btn-clear').addEventListener('click', clearAll);
+boot();
+</script>
+</body>
+</html>
