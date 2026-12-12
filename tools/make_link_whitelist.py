@@ -32,6 +32,14 @@ EXCLUDE = {
     "5号": "易与「3285号」这类编号型表述混淆",
 }
 
+# 作者 2026-12-12：补录里新收的 13 个标签一律批准链接（不必再逐条勾）。
+APPROVED_EXTRA = [
+    "赵小囡", "元一", "霞", "张莉",
+    "南塔镇", "良玉村", "西沙",
+    "富贵大楼", "龍寿堂",
+    "勇者小队", "通雷集团", "讲话社", "北沙镇政府",
+]
+
 
 def main():
     src = os.path.join(TRPG, "review_tags.md")
@@ -54,10 +62,15 @@ def main():
         else:
             skipped.append((tag, v))
 
+    for tag in APPROVED_EXTRA:
+        approved.setdefault(tag, True)
+
     out = {"approved": approved, "excluded": excluded,
-           "note": "作者 2026-10-14 复核：共 %d 个标签批准链接，%d 个排除。"
+           "note": "作者 2026-10-14 复核：共 %d 个标签批准链接，%d 个排除；"
+                   "2026-12-12 追加批准补录新收的 %d 个标签。"
                    "本白名单只作用于「结构化名单字段」（在场/地点/登场人物/场次索引），"
-                   "剧情摘要正文一律不链。" % (len(approved), len(excluded))}
+                   "剧情摘要正文一律不链。"
+                   % (len(approved) - len(APPROVED_EXTRA), len(excluded), len(APPROVED_EXTRA))}
     p = os.path.join(TRPG, "link_whitelist.json")
     io.open(p, "w", encoding="utf-8", newline="\n").write(
         json.dumps(out, ensure_ascii=False, indent=1) + "\n")
