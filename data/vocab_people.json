@@ -659,7 +659,9 @@
    "entries": 4,
    "kind": "person",
    "confidence": 1,
-   "variants": [],
+   "variants": [
+    "阳坚"
+   ],
    "evidence": "看向阳戬的时候，蛛眼的眼前浮现出了阳戬矛盾的心态。"
   },
   {
@@ -1578,6 +1580,40 @@
     "小智先生"
    ],
    "evidence": "镜缘：小智在休息，我手上事都堆成山了（hx-174）"
+  },
+  {
+   "tag": "赵小囡",
+   "entries": 2,
+   "kind": "person",
+   "confidence": 1,
+   "variants": [
+    "小囡"
+   ],
+   "evidence": "赵小囡起身，打开厕所门，在洗手池旁，却被身后的人一把拍住肩膀。"
+  },
+  {
+   "tag": "元一",
+   "entries": 3,
+   "kind": "person",
+   "confidence": 1,
+   "variants": [],
+   "evidence": "仙风道骨、浑身金光的元一，慈眉善目、雍容华贵的二极，不苟言笑、寒气凛凛的三柱。"
+  },
+  {
+   "tag": "霞",
+   "entries": 2,
+   "kind": "person",
+   "confidence": 1,
+   "variants": [],
+   "evidence": "第五圣人霞只是像渊一样，朝着民众们鞠了一躬。"
+  },
+  {
+   "tag": "张莉",
+   "entries": 1,
+   "kind": "person",
+   "confidence": 1,
+   "variants": [],
+   "evidence": "这是六楼张阿姨他女儿啊，张莉！打个招呼？"
   }
  ],
  "noise_removed": [

@@ -664,6 +664,43 @@
     "虚无会"
    ],
    "evidence": "反正这一套方案是我、漩姐还有其他几位你的前辈商量出来的——我们是虚无会，不是粉贩"
+  },
+  {
+   "tag": "勇者小队",
+   "entries": 3,
+   "variants": [],
+   "match_keys": [
+    "勇者小队"
+   ],
+   "evidence": "勇者小队不是光胜的敌人吗？为什么又变成了光胜的手下"
+  },
+  {
+   "tag": "通雷集团",
+   "full": "通雷集团",
+   "entries": 5,
+   "variants": [],
+   "match_keys": [
+    "通雷集团"
+   ],
+   "evidence": "通雷集团副总经理千禾与安保部长镇山，安静地坐在圆桌旁"
+  },
+  {
+   "tag": "讲话社",
+   "entries": 2,
+   "variants": [],
+   "match_keys": [
+    "讲话社"
+   ],
+   "evidence": "讲话社现在就在报道。（切台）你看。「讲话社电视台」"
+  },
+  {
+   "tag": "北沙镇政府",
+   "entries": 6,
+   "variants": [],
+   "match_keys": [
+    "北沙镇政府"
+   ],
+   "evidence": "北沙镇政府，议事大厅。这里是旧希联政权给北沙镇修建的地方"
   }
  ],
  "places": [
@@ -923,6 +960,33 @@
    "entries": 2,
    "variants": [],
    "evidence": "青都，第一特区，一间小烟花店（hx-250）"
+  },
+  {
+   "tag": "南塔镇",
+   "entries": 6,
+   "variants": [],
+   "match_keys": [
+    "南塔镇"
+   ],
+   "evidence": "南塔镇本就属于青都区划，是贵国从我国手上抢走的才是"
+  },
+  {
+   "tag": "良玉村",
+   "entries": 3,
+   "variants": [],
+   "match_keys": [
+    "良玉村"
+   ],
+   "evidence": "北沙市，良玉村。身着白色西装的年轻女人正在村口的便利店里玩手机"
+  },
+  {
+   "tag": "西沙",
+   "entries": 8,
+   "variants": [],
+   "match_keys": [
+    "西沙"
+   ],
+   "evidence": "镜缘炮轰西沙后，神秘老人出现之前"
   }
  ],
  "facilities": [
@@ -1178,6 +1242,27 @@
     "思星天文馆"
    ],
    "evidence": "思星天文馆：希共没有抓到我的证据，把我放了，但之后还会叫我"
+  },
+  {
+   "tag": "富贵大楼",
+   "entries": 3,
+   "variants": [],
+   "match_keys": [
+    "富贵大楼"
+   ],
+   "evidence": "青都市东北部，富贵大楼，财务部"
+  },
+  {
+   "tag": "龍寿堂",
+   "entries": 3,
+   "variants": [
+    "龙寿堂"
+   ],
+   "match_keys": [
+    "龍寿堂",
+    "龙寿堂"
+   ],
+   "evidence": "北沙市，散居区，龍寿堂"
   }
  ],
  "series": [
