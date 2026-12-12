@@ -75,6 +75,8 @@ gap:.5rem;margin-top:.6rem}
 .sess-card .mono{font-size:.78rem;color:var(--muted)}
 .sess-card .muted{font-size:.76rem}
 ol.dec,ul.hooks{padding-left:1.3rem}
+ul.md-list,ol.md-list{margin:.5rem 0 .75rem;padding-left:1.4rem}
+ul.md-list li,ol.md-list li{margin:.3rem 0;line-height:1.75}
 ol.dec li,ul.hooks li{margin:.25rem 0}
 .pn-nav{display:flex;justify-content:space-between;gap:.6rem;margin:1.6rem 0;
 flex-wrap:wrap}

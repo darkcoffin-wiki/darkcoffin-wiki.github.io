@@ -149,6 +149,76 @@ def inline(text):
     return t
 
 
+def _md_inline(line, link=False, linkable_keys=()):
+    """单行的行内标记（code / 加粗 / 跨站链接）。入参是**未转义**文本。"""
+    s = html.escape(line)
+    s = CODE.sub(lambda m: "<code>%s</code>" % m.group(1), s)
+    s = BOLD.sub(lambda m: "<strong>%s</strong>" % m.group(1), s)
+    if link and linkable_keys:
+        s = crosslink(s, linkable_keys)
+    return s
+
+
+def md_rich(text, link=False, linkable_keys=()):
+    """季志正文用：段落 + 有序/无序列表。
+
+    2026-12-12：跑团方指出「第九节不是空节，有 56 条」——内容其实都在，
+    只是 mmd() 把整节塞进一个 <p>、靠 <br> 断行，读起来像一堵墙。
+    这里按行切块：连续的 `1. ` 出 <ol class="md-list">，连续的 `- ` 出 <ul>，
+    其余按空行分段。
+    """
+    if not text or not text.strip():
+        return ""
+    out, buf, mode = [], [], None
+
+    def flush():
+        if not buf:
+            return
+        if mode == "bq":
+            out.append("<blockquote>%s</blockquote>" % "<br>".join(buf))
+        elif mode == "ol":
+            out.append('<ol class="md-list">%s</ol>'
+                       % "".join("<li>%s</li>" % x for x in buf))
+        elif mode == "ul":
+            out.append('<ul class="md-list">%s</ul>'
+                       % "".join("<li>%s</li>" % x for x in buf))
+        else:
+            out.append("<p>%s</p>" % "<br>".join(buf))
+        buf.clear()
+
+    for raw in text.split("\n"):
+        line = raw.rstrip()
+        if not line.strip():
+            flush()
+            mode = None
+            continue
+        m_bq = re.match(r"^\s*>\s?(.*)$", line)
+        m_ul = re.match(r"^\s*[-*・]\s+(.*)$", line)
+        m_ol = re.match(r"^\s*\d+[.)]\s+(.*)$", line)
+        if m_bq:
+            if mode != "bq":
+                flush()
+                mode = "bq"
+            buf.append(_md_inline(m_bq.group(1), link, linkable_keys))
+        elif m_ol:
+            if mode != "ol":
+                flush()
+                mode = "ol"
+            buf.append(_md_inline(m_ol.group(1), link, linkable_keys))
+        elif m_ul:
+            if mode != "ul":
+                flush()
+                mode = "ul"
+            buf.append(_md_inline(m_ul.group(1), link, linkable_keys))
+        else:
+            if mode in ("ol", "ul", "bq"):
+                flush()
+            mode = "p"
+            buf.append(_md_inline(line, link, linkable_keys))
+    flush()
+    return "".join(out)
+
+
 def md(text, link=True, linkable_keys=()):
     """把一段 markdown 转成 HTML。link=False 时不做跨站链接。"""
     if not text or not text.strip():
@@ -254,7 +324,7 @@ except Exception as _e:      # noqa: BLE001
 INTROS = _CUR.get("intros") or {}
 TIERS = _CUR.get("tiers") or {}
 PICKS = _CUR.get("picks") or []
-TIER_KEY = {"完整": "ok", "摘录": "part", "残缺": "bad"}
+TIER_KEY = {"完整": "ok", "基本完整": "part", "残缺": "bad"}
 RAW_INFO = None         # main() 里按发布包填；首页与导航用
 XLINK_REL = "../../"   # 从 session/ 或 season/ 回到站点根
 
@@ -409,7 +479,7 @@ def render_season(s, sess_of_season, all_sess):
                 '<span class="muted">（约 %s 字）</span></summary>%s</details>'
                 % (j + 1, " open" if len(p["text"]) < 1500 else "",
                    html.escape(p["numbered"]), format(len(p["text"]), ","),
-                   md(p["text"]))
+                   md_rich(p["text"]))
                 for j, p in enumerate(s["summary"]))
             beat_js = ('<script>(function(){var d=document.querySelectorAll('
                        '"#sec-%d details.sub"),b=document.getElementById("sub-toggle-%d");'
@@ -454,7 +524,7 @@ def render_season(s, sess_of_season, all_sess):
             continue
         parts.append('<section class="sec" id="sec-%d"><h2>%s</h2>%s'
                      '<p class="back"><a href="#toc">↑ 回到目录</a></p></section>'
-                     % (i, html.escape(sec["no"] + pure), md(body)))
+                     % (i, html.escape(sec["no"] + pure), md_rich(body)))
 
     ov = s.get("overview") or {}
     meta_rows = "".join('<tr><th>%s</th><td>%s</td></tr>'
@@ -547,8 +617,8 @@ def render_session(s, i, sess, seasons_by_name):
                 for h in s["hooks"])
         else:
             # 只有「在场」「地点」这类结构化名单才做跨站链接
-            inner = md(text, link=(key in LINKABLE_KEYS),
-                       linkable_keys=(key,))
+            inner = md_rich(text, link=(key in LINKABLE_KEYS),
+                            linkable_keys=(key,))
         fields.append('<section class="field" id="f-%s"><h2>%s</h2>%s'
                       '<p class="back"><a href="#toc">↑ 回到目录</a></p></section>'
                       % (key, html.escape(title), inner))
@@ -978,9 +1048,9 @@ def render_index(sess, seasons, whitelist_note):
 
 <h2>主线记录</h2>
 <p class="muted">按时间顺序排；每一团都能单独读，不必从第一季开始。徽章是这一季的<b>记录完整度</b>：
-<span class="sc-tier sc-tier-ok">完整</span>
-<span class="sc-tier sc-tier-part">摘录</span>
-<span class="sc-tier sc-tier-bad">残缺</span>
+<span class="sc-tier sc-tier-ok">完整</span>场次齐、骰点恢复、伏笔成表
+<span class="sc-tier sc-tier-part">基本完整</span>场次齐，但有时段性信息缺口
+<span class="sc-tier sc-tier-bad">残缺</span>场次或骰点断档
 ——档位以该季季志第十节「完整度与存疑」为准。</p>
 <div class="season-grid">{main_cards}</div>
 {short_block}
@@ -989,10 +1059,11 @@ def render_index(sess, seasons, whitelist_note):
 <p class="muted">以下缺口来自原始记录本身，本站如实保留、不做补写：</p>
 <ul class="gaps"><li>第二季：仅存开局 3 天，中段缺失</li>
 <li>第三季：缺开局</li>
-<li>第四季上：结局为 KP 口述、从未实跑</li>
-<li>第五季：原始记录缺第 1~4 天，该段补自「准正式记录」、无现实时间戳</li>
+<li>第四季上：结局为 KP 口述、从未实跑（场次与骰点本身是完整的）</li>
+<li>第五季：开团期跨年（01-01～01-02），跨年段群内活动与实场混排，已按场切分</li>
 <li>第六季：已按上游考证裁掉 2021-07-24 之前的他团内容</li>
-<li>第八季：两处缺场次</li>
+<li>第八季：08-05～10-18 <b>休团</b>（开学／实习／国庆约不齐人，10-18 以「重新起航」重启）；11-05～11-19 <b>群静默</b>——两段都不是记录丢失</li>
+<li>短团·西沙：游戏内纪年全缺（实场无纪年，标【未明】）；04-24／25／04-30／05-04 无实场（招募、改期、花絮），不是缺档</li>
 <li>九上／九下：相隔两年，不是连续接续</li>
 <li>第七季起：部分季志只抄了 KP 发出的指令、没抄骰子回的那行结果，所以季志里的「骰点」条数偏少——<b>不是没有出目</b>。已按原始记录逐条复核，全 16 团共 <a href="dice.html">{n_checks} 条检定</a>，其中 2,184 条带机器人原文的成败。</li></ul>
 </section>
@@ -1048,9 +1119,9 @@ def render_season_overview(seasons, sess):
 含本季概览、场次索引、季摘要、登场人物、势力与组织动态、骰点统计、未收伏笔、完整度与存疑。
 共 {len(sess)} 张场次卡 · {format(tot_h, ',')} 汉字。</p>
 <div class="rec-legend">
-  <span class="sc-tier sc-tier-ok">完整</span>每个字段都有原文可对　
-  <span class="sc-tier sc-tier-part">摘录</span>部分场次只有摘要　
-  <span class="sc-tier sc-tier-bad">残缺</span>原始记录本身缺段
+  <span class="sc-tier sc-tier-ok">完整</span>场次齐、骰点恢复、伏笔成表　
+  <span class="sc-tier sc-tier-part">基本完整</span>场次齐，但有时段性信息缺口　
+  <span class="sc-tier sc-tier-bad">残缺</span>场次或骰点断档
 </div>
 <h2>主线</h2>
 <div class="season-grid">{''.join(card(s) for s in main_ss)}</div>
@@ -1426,6 +1497,8 @@ gap:.5rem;margin-top:.6rem}
 .sess-card .mono{font-size:.78rem;color:var(--muted)}
 .sess-card .muted{font-size:.76rem}
 ol.dec,ul.hooks{padding-left:1.3rem}
+ul.md-list,ol.md-list{margin:.5rem 0 .75rem;padding-left:1.4rem}
+ul.md-list li,ol.md-list li{margin:.3rem 0;line-height:1.75}
 ol.dec li,ul.hooks li{margin:.25rem 0}
 .pn-nav{display:flex;justify-content:space-between;gap:.6rem;margin:1.6rem 0;
 flex-wrap:wrap}
