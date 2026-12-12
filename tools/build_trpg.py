@@ -358,6 +358,8 @@ def friend_links_html(_cfg=None):
 
 
 def page(title, body, rel, extra_head="", body_class=""):
+    # 记录页（body_class="rec"）在读时就往 localStorage 里记一笔，首页据此给「接着读」
+    lastread = LAST_READ_JS if body_class == "rec" else ""
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -404,6 +406,7 @@ def page(title, body, rel, extra_head="", body_class=""):
 <a class="to-top" href="#" id="to-top" title="回到顶部" aria-label="回到顶部">↑ 顶部</a>
 <script>window.SITE_REL = {json.dumps(rel)};window.SITE_LIST = "session/";window.SITE_INDEX="assets/search.json";</script>
 <script src="{rel}../assets/app.js" defer></script>
+{lastread}
 </body>
 </html>
 """
@@ -424,10 +427,28 @@ def write_if_changed(path, content):
 
 
 # 记录页把自己的位置写进 localStorage，首页读出来给一个「接着读」
-LAST_READ_JS = ('<script>(function(){try{var h=document.querySelector("h1");'
+LAST_READ_JS = ('<script>(function(){try{'
+                'var m=location.pathname.split("/trpg/")[1]||"";'
+                'if(!m||m.indexOf("index.html")>=0)return;'
+                'var h=document.querySelector("h1");'
                 'localStorage.setItem("heijiu_last_read",JSON.stringify('
-                '{href:location.pathname.replace(/^.*?\\/trpg\\//,""),'
-                'title:h?h.textContent.trim():""}));}catch(e){}})();</script>')
+                '{href:m,title:(document.title.split(" · ")[0]||(h?h.textContent.trim():""))}));'
+                '}catch(e){}})();</script>')
+
+# 首页读 localStorage：把「从第一季第 1 场开始读」换成「刚刚读到这了」，下面补一行上次读到哪
+READ_JS_TPL = ('<script>(function(){try{var raw=localStorage.getItem("heijiu_last_read");'
+               'if(!raw)return;var r=JSON.parse(raw);if(!r||!r.href)return;'
+               'var a=document.querySelector(".hero-rec .biggo");'
+               'if(a){a.setAttribute("href",r.href);a.textContent="刚刚读到这了 →";'
+               'if(r.title)a.setAttribute("title","上次读到："+r.title);}'
+               'var p=document.getElementById("lastread");if(!p)return;'
+               'if(r.title){p.hidden=false;'
+               'var s=document.createElement("span");s.textContent="上次读到：";'
+               'var b=document.createElement("a");b.href=r.href;b.textContent=r.title;'
+               'var c=document.createElement("a");c.href=%s;c.textContent="从头读起 →";'
+               'p.appendChild(s);p.appendChild(b);'
+               'p.appendChild(document.createTextNode(" ｜ "));p.appendChild(c);}'
+               '}catch(e){}})();</script>')
 
 
 # ══════════════════════════════════════════════════════════════
@@ -936,14 +957,14 @@ def render_index(sess, seasons, whitelist_note):
                 '<p class="muted sc-num">%d 场 · %s 字</p>'
                 '</a>'
                 '<p class="sc-links">'
-                '<a class="sc-rec" href="%s" title="这一团第 1 场的逐字记录">记录 →</a>'
+                '<a class="sc-rec" href="raw/index.html#%s" title="这一团全部场次的记录目录">目录 →</a>'
                 '<a class="sc-sec" href="season/%s.html" title="这一团的季志">季志 →</a>'
                 '</p></div>'
                 % (" warn" if tier == "残缺" else "",
                    first, TIER_KEY.get(tier, "unknown"), html.escape(tier),
                    html.escape(group_label(s["name"])),
                    html.escape(INTROS.get(s["name"], "")),
-                   n, format(zi, ","), first, slug))
+                   n, format(zi, ","), slug, slug))
 
     def pick(p, idx):
         x = next((y for y in sess
@@ -1019,7 +1040,8 @@ def render_index(sess, seasons, whitelist_note):
     if short_cards:
         short_block = (
             '<h2>短团记录</h2>'
-            '<p class="muted">与主线不接续，读完就能放下。</p>'
+            '<p class="muted">与主线不接续，读完就能放下。'
+            '西沙、食龙则肥、竖棺三团都发生在<b>战后 5 年 5 月</b>——原始记录里没写纪年，这是作者的设定口径。</p>'
             '<div class="season-grid short-grid">%s</div>' % short_cards)
 
     disc = html.escape(SITE["disclaimer"])
@@ -1028,14 +1050,12 @@ def render_index(sess, seasons, whitelist_note):
     big_tiao = format(rinfo.get("tiao") or 0, ",")
     pool = ["raw/%s/%02d.html" % (season_slug(x["season"]), int(x["no"]))
             for x in ordered]
+    read_js = READ_JS_TPL % json.dumps(start_href)
     random_js = ('<script>(function(){var P=%s,a=document.getElementById("randgo");'
                  'if(!a)return;a.addEventListener("click",function(e){'
                  'e.preventDefault();location.href=P[Math.floor(Math.random()*P.length)];});'
                  '})();</script>' % json.dumps(pool, ensure_ascii=False))
     return f"""<article class="trpg-home">
-<section class="disc">
-  <p>{disc}　另：本站整理自跑团记录，<strong>未经作者逐条核对</strong>；原作设定冲突（作者自称「吃书」）一律照录，不代为圆说。</p>
-</section>
 <header class="hero hero-rec">
   <h1>黑柩跑团记录</h1>
   <p class="sub">十六个团、一百五十二场，全部按场整理成文；删时间戳、折叠桌外闲聊，每一场另附逐字原文。</p>
@@ -1043,6 +1063,10 @@ def render_index(sess, seasons, whitelist_note):
   <p class="stats muted">{n_sess} 场 · {big_zi} 字 · {big_tiao} 条消息 · {len(seasons)} 个团 · {PLAYER_COUNT or '—'} 位玩家</p>
   <p class="lastread" id="lastread" hidden></p>
 </header>
+
+<section class="disc">
+  <p>{disc}　另：本站整理自跑团记录，<strong>未经作者逐条核对</strong>；原作设定冲突（作者自称「吃书」）一律照录，不代为圆说。</p>
+</section>
 
 {tools_block}
 
@@ -1059,15 +1083,15 @@ def render_index(sess, seasons, whitelist_note):
 <p class="muted">以下缺口来自原始记录本身，本站如实保留、不做补写：</p>
 <ul class="gaps"><li>第二季：仅存开局 3 天，中段缺失</li>
 <li>第三季：缺开局</li>
-<li>第四季上：结局为 KP 口述、从未实跑（场次与骰点本身是完整的）</li>
+<li>第四季上：结局为 KP 口述、从未实跑；<b>其内容在第五季开头补足</b>，所以仍记完整</li>
 <li>第五季：开团期跨年（01-01～01-02），跨年段群内活动与实场混排，已按场切分</li>
 <li>第六季：已按上游考证裁掉 2021-07-24 之前的他团内容</li>
 <li>第八季：08-05～10-18 <b>休团</b>（开学／实习／国庆约不齐人，10-18 以「重新起航」重启）；11-05～11-19 <b>群静默</b>——两段都不是记录丢失</li>
-<li>短团·西沙：游戏内纪年全缺（实场无纪年，标【未明】）；04-24／25／04-30／05-04 无实场（招募、改期、花絮），不是缺档</li>
+<li>短团·西沙：设定上是战后 5 年 5 月，实场一律未标纪年；04-24／25／04-30／05-04 无实场（招募、改期、花絮），不是缺档</li>
 <li>九上／九下：相隔两年，不是连续接续</li>
 <li>第七季起：部分季志只抄了 KP 发出的指令、没抄骰子回的那行结果，所以季志里的「骰点」条数偏少——<b>不是没有出目</b>。已按原始记录逐条复核，全 16 团共 <a href="dice.html">{n_checks} 条检定</a>，其中 2,184 条带机器人原文的成败。</li></ul>
 </section>
-{LAST_READ_JS}
+{read_js}
 {random_js}
 </article>"""
 
@@ -1096,7 +1120,7 @@ def render_season_overview(seasons, sess):
                 '<p class="muted sc-num">%d 场 · %s 汉字 · 伏笔 %d 条 · %s</p>'
                 '</a>'
                 '<a class="sc-rec" href="../raw/index.html#%s"'
-                ' title="这一季的跑团记录">记录 →</a></div>'
+                ' title="这一季全部场次的记录目录">目录 →</a></div>'
                 % (" warn" if tier == "残缺" else "",
                    slug, TIER_KEY.get(tier, "unknown"), html.escape(tier),
                    html.escape(group_label(s["name"])),
@@ -1534,6 +1558,7 @@ padding:.5rem .8rem;font-size:.9rem}
  text-decoration:none;font-size:.92rem}
 .hero-rec .altgo:hover{text-decoration:underline}
 .hero-rec .lastread{margin:.45rem 0 0;font-size:.85rem;color:var(--muted)}
+.hero-rec .lastread a{color:var(--accent)}
 #tools{margin-top:1.7rem}
 #doors{margin-top:1.6rem}
 .door-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.8rem}

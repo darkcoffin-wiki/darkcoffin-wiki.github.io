@@ -112,6 +112,7 @@ padding:.5rem .8rem;font-size:.9rem}
  text-decoration:none;font-size:.92rem}
 .hero-rec .altgo:hover{text-decoration:underline}
 .hero-rec .lastread{margin:.45rem 0 0;font-size:.85rem;color:var(--muted)}
+.hero-rec .lastread a{color:var(--accent)}
 #tools{margin-top:1.7rem}
 #doors{margin-top:1.6rem}
 .door-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.8rem}

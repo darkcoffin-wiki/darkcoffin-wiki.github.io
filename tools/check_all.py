@@ -175,21 +175,22 @@ def main():
         ti = io.open(tr_idx, encoding="utf-8").read()
         ri = io.open(raw_idx, encoding="utf-8").read()
         cards = ti.count('<div class="season-card')
-        # 2026-12-12：季卡右下角改成「记录 →」+「季志 →」两条，记录直指本团第 1 场
-        recs = re.findall(r'<a class="sc-rec" href="(raw/[^"]+/\d\d\.html)"', ti)
+        # 2026-12-12：季卡右下角是「目录 →」（该团记录目录）+「季志 →」两条。
+        # 早先的「记录 →」直指本团第 1 场，与卡片本身重复，第四轮改掉了。
+        recs = re.findall(r'<a class="sc-rec" href="(raw/index\.html#[^"]+)"', ti)
         secs = re.findall(r'<a class="sc-sec" href="(season/[^"]+\.html)"', ti)
         if cards != len(seasons):
             errs.append("跑团首页季卡 %d 张，应为 %d 张" % (cards, len(seasons)))
         if len(recs) != len(seasons):
-            errs.append("季卡的「记录」入口 %d 个，应为 %d 个"
+            errs.append("季卡的「目录」入口 %d 个，应为 %d 个"
                         % (len(recs), len(seasons)))
         if len(secs) != len(seasons):
             errs.append("季卡的「季志」入口 %d 个，应为 %d 个"
                         % (len(secs), len(seasons)))
-        miss = [a for a in recs
-                if not os.path.exists(os.path.join(DOCS, "trpg", a))]
+        anchors = set(re.findall(r'\sid="([^"]+)"', ri))
+        miss = [a for a in recs if a.split("#", 1)[1] not in anchors]
         if miss:
-            errs.append("季卡「记录」指向的文件不存在 %d 个：%s"
+            errs.append("季卡「目录」锚点在记录索引里不存在 %d 个：%s"
                         % (len(miss), miss[:4]))
         miss2 = [a for a in secs
                  if not os.path.exists(os.path.join(DOCS, "trpg", a))]
