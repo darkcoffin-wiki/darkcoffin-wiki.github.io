@@ -27,6 +27,7 @@
 """
 import argparse
 import collections
+import hashlib
 import json
 import os
 import re
@@ -102,6 +103,29 @@ def load_overrides():
     if not os.path.exists(p):
         return {}
     return json.load(open(p, encoding="utf-8"))
+
+
+def load_huaxu_scan():
+    """读取花絮人物扫描存档（people_huaxu_scan.json）。
+
+    返回 (entry→{人物: {w, sp}}, people 汇总, 存档 sha1)。
+    存档由 tools/scan_people_huaxu.py 生成；人物标签的权重与发言次数以它为准
+    （别名、发言人位编号、噪声规则都已在扫描脚本里处理）。
+    """
+    p = os.path.join(DATA, "people_huaxu_scan.json")
+    if not os.path.exists(p):
+        return {}, {}, None
+    raw = open(p, "rb").read()
+    scan = json.loads(raw.decode("utf-8"))
+    sha = hashlib.sha1(raw).hexdigest()
+    ents = {}
+    for eid, d in ((scan.get("wiki") or {}).get("entries") or {}).items():
+        ents[eid] = {
+            n: {"w": int(v.get("w", 0)), "sp": int(v.get("sp", 0))}
+            for n, v in (d or {}).items()
+        }
+    people = (scan.get("wiki") or {}).get("people") or {}
+    return ents, people, sha
 
 
 def load_vocab():
@@ -275,6 +299,14 @@ def load_dimensions():
     return json.load(open(p, encoding="utf-8"))
 
 
+def person_alias_map(ov):
+    alias = {}
+    for key in ("实体同义（variant → 受控标签）", "人物同义（variant → 受控人名）"):
+        for k, v in (ov.get(key) or {}).items():
+            alias[k] = v
+    return alias
+
+
 # ------------------------------------------------------------ 匹配核心
 def longest_matches(body, matchers):
     """不重叠匹配：每次取当前位置最长的词，命中后跳过该词长度。
@@ -403,7 +435,7 @@ def dim_hits(body, spec, floor=2, cap=3, dim="", min_override=None):
 
 
 # ------------------------------------------------------------ 单篇打标
-def tag_one(rec, labels, matchers, dims, ov, contained=None):
+def tag_one(rec, labels, matchers, dims, ov, contained=None, scan_entry=None):
     body = rec["body"]
     raw_kind = rec.get("kind") or rec["fm"].get("kind", "")
     kind = KIND_ALIAS.get(raw_kind, raw_kind)
@@ -416,9 +448,22 @@ def tag_one(rec, labels, matchers, dims, ov, contained=None):
     tags.append((length_tag(len(body)), "篇幅", 1))
 
     # 实体 / 剧情线（**允许同一标签命中多个分面**，例如 长歌＝文类+剧情线）
-    body_hits = longest_matches(body, matchers)
+    # 人物标签改由花絮人物扫描存档提供（别名/发言人位编号/噪声规则）；
+    # 这里的词表匹配只保留非人物分面，避免编号在正文任意位置误命中（如「21号」）。
+    body_hits = {k: c for k, c in longest_matches(body, matchers).items()
+                 if k[1] != "人物"}
     for (label, dim), cnt in body_hits.items():
         tags.append((label, dim, cnt))
+
+    # 花絮人物扫描结果（权威权重）。扫描名先按人物同义表归并到受控标签
+    # （例如「血兄」→「原知」、「大主教」→「保罗」）。
+    _palias = person_alias_map(ov)
+    for name, info in (scan_entry or {}).items():
+        w = int(info.get("w", 0))
+        canon = _palias.get(name, name)
+        if w <= 0 or canon not in labels:
+            continue
+        tags.append((canon, "人物", w))
 
     # 包含关系补标（**只对登记过的别名**）：
     # 最长匹配会让「纠察队总部」吃掉同句里的「纠察队」，于是本该打上的上级标签
@@ -427,6 +472,8 @@ def tag_one(rec, labels, matchers, dims, ov, contained=None):
     for (label, _dim), _c in list(body_hits.items()):
         for sub in contained.get(label, ()):
             for d in (labels.get(sub, {}).get("dimensions") or []):
+                if d == "人物":
+                    continue
                 tags.append((sub, d, 1))
 
     # 标题专名：少数篇目的人名**只出现在标题里**——
@@ -437,6 +484,8 @@ def tag_one(rec, labels, matchers, dims, ov, contained=None):
     if title:
         seen_labels = {lbl for (lbl, _d) in body_hits}
         for (label, dim), _c in longest_matches(title, matchers).items():
+            if dim == "人物":
+                continue
             if len(label) < 2 or label in seen_labels:
                 continue
             tags.append((label, dim, 1))
@@ -514,6 +563,7 @@ def main():
     args = ap.parse_args()
 
     labels, matchers, entities, ov, contained = load_vocab()
+    scan_entries, scan_people, scan_hash = load_huaxu_scan()
     dims = load_dimensions()
     if not labels:
         sys.exit("词表为空：请先准备 data/vocab_people.json 与 data/vocab_entities.json")
@@ -524,6 +574,8 @@ def main():
     if args.only_new and os.path.exists(outp):
         prev = json.load(open(outp, encoding="utf-8"))
         old = {e["id"]: e for e in prev.get("entries", [])}
+        if scan_hash and prev.get("huaxu_scan_hash") != scan_hash:
+            old = {}
 
     tag_index = collections.defaultdict(list)
     known_dims = {}
@@ -539,7 +591,9 @@ def main():
                 known_dims.setdefault(t, d if isinstance(d, list) else ([d] if d else []))
             unchanged += 1
             continue
-        ordered, primary, dim_owner = tag_one(rec, labels, matchers, dims, ov, contained)
+        ordered, primary, dim_owner = tag_one(
+            rec, labels, matchers, dims, ov, contained,
+            scan_entry=scan_entries.get(eid))
         rec_out = {
             "id": eid,
             "title": rec["title"],
@@ -560,13 +614,19 @@ def main():
         _body = rec["body"]
         _n = max(1, len(_body))
         _spk = common.speaker_counts(_body)
+        _palias = person_alias_map(ov)
+        _scan_sp = {_palias.get(k, k): v
+                    for k, v in scan_entries.get(eid, {}).items()}
         _ents = sorted(((t, rec_out["weights"].get(t, 1)) for t in rec_out["tags"]
                         if grading_mod.is_entity(rec_out["dims"].get(t))),
                        key=lambda x: -x[1])
         _rank = {t: i + 1 for i, (t, _w) in enumerate(_ents)}
         for _t, _w in _ents:
             _ratio = _w / _n * 1000.0
-            _sp = _spk.get(_t, 0) if "人物" in (rec_out["dims"].get(_t) or []) else 0
+            if "人物" in (rec_out["dims"].get(_t) or []):
+                _sp = int((_scan_sp.get(_t) or {}).get("sp", 0))
+            else:
+                _sp = 0
             g_grades[_t] = grading_mod.grade_of(_w, _ratio, _rank[_t], _sp)
         rec_out["grades"] = g_grades
         entry_tags.append(rec_out)
@@ -608,7 +668,8 @@ def main():
             # 主维度：列表第一个（用于兼容旧调用与页面着色）
             "dimension": dims_list[0],
             "multi": len(dims_list) > 1,
-            "doc_freq": meta.get("doc_freq", len(tag_index[t])),
+            "doc_freq": (len(tag_index[t]) if "人物" in dims_list
+                         else meta.get("doc_freq", len(tag_index[t]))),
             "in_vocab": bool(meta) or t in known_dims,
         }
         if meta.get("variants"):
@@ -628,6 +689,7 @@ def main():
                      sorted(present - set(dim_order)),
         "multi_dimension_tags": multi_tags,
         "grade_rule": "tools/grading.py（乙方案：频次+占比+篇内排名+发言次数）",
+        "huaxu_scan_hash": scan_hash,
         "grade_dist": dict(collections.Counter(
             g for e in entry_tags for g in (e.get("grades") or {}).values())),
         "tags": tag_meta,
