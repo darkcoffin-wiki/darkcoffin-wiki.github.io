@@ -423,12 +423,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--clean", action="store_true")
     args = ap.parse_args()
+    lock = os.path.join(W, "tools", ".build.lock")
+    with open(lock, "w", encoding="utf-8") as fh:
+        fh.write(str(os.getpid()))
+    import atexit
+    atexit.register(lambda: os.path.exists(lock) and os.remove(lock))
 
     if args.clean:
         shutil.rmtree(DOCS, ignore_errors=True)
         print("已清空 docs/")
 
     n = 0
+    for tool, label in (("scan_people_huaxu.py", "花絮人物扫描"),
+                        ("tag_entries.py", "标签")):
+        code, out = run(tool)
+        print("[%s] %s %s" % ("OK " if code == 0 else "FAIL", label, out[-220:]))
     for tool, label in (("build_site.py", "花絮站"), ("build_trpg.py", "跑团站"),
                         ("build_lore.py", "设定站"),
                         ("build_report.py", "分析站")):
@@ -465,6 +474,10 @@ def main():
                     "--out", "docs/manifest.json", "--exclude",
                     "manifest.json", "CNAME", ".nojekyll")
     print("[%s] 离线清单 %s" % ("OK " if code == 0 else "FAIL", out.strip()[:160]))
+
+    # 构建完成后自动推送 App 内容热更新（增量版本链，协议 v3）
+    code, out = run("push_hot.py")
+    print("[%s] App 热更新 %s" % ("OK " if code == 0 else "FAIL", out.strip()[-400:]))
 
     print(json.dumps({"joint_index_written": n}, ensure_ascii=False))
 
