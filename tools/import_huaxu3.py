@@ -24,7 +24,7 @@ IDX = os.path.join(SRC, "_INDEX.md")
 D = r"E:\黑柩\黑柩花絮补充"
 COLLECTION = "未收录补录"
 ORIGIN = "群聊"
-SHIFT = 1
+SHIFT = 0 if "--shift0" in sys.argv else 1
 DRY = "--dry" in sys.argv
 
 NAME_RE = re.compile(r"^(?P<kind>[^：:]+)[：:](?P<name>.+)-(?P<no>\d{3})-(?P<date>\d{8})$")

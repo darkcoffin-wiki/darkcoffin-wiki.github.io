@@ -1,5 +1,5 @@
 {
- "entry_count": 258,
+ "entry_count": 263,
  "entries": [
   {
    "id": "hx-001",
@@ -3356,6 +3356,71 @@
    "date_level": "A",
    "date_note": "日期取自作者文件名中的发布日期（未到时分）",
    "source_hash": "734ccf7ec872bc5c"
+  },
+  {
+   "id": "hx-259",
+   "title": "特别内容：竖棺团后的结算",
+   "kind": "特别内容",
+   "collection": "未收录补录",
+   "origin": "群聊",
+   "file": "hx-259-竖棺团后的结算.md",
+   "chars": 1998,
+   "date": "2026-12-15 00:00:00",
+   "date_level": "A",
+   "date_note": "日期取自作者文件名中的发布日期（未到时分）",
+   "source_hash": "c0f523a6d53e32fb"
+  },
+  {
+   "id": "hx-260",
+   "title": "特别内容：希共给玩家们的自我介绍",
+   "kind": "特别内容",
+   "collection": "未收录补录",
+   "origin": "群聊",
+   "file": "hx-260-希共给玩家们的自我介绍.md",
+   "chars": 1400,
+   "date": "2026-12-15 00:00:00",
+   "date_level": "A",
+   "date_note": "日期取自作者文件名中的发布日期（未到时分）",
+   "source_hash": "e89a33efb614db1c"
+  },
+  {
+   "id": "hx-261",
+   "title": "楔子：日本街非正式治理会议",
+   "kind": "楔子",
+   "collection": "未收录补录",
+   "origin": "群聊",
+   "file": "hx-261-日本街非正式治理会议.md",
+   "chars": 4464,
+   "date": "2026-12-15 00:00:00",
+   "date_level": "A",
+   "date_note": "日期取自作者文件名中的发布日期（未到时分）",
+   "source_hash": "3f5d0e8f3812acee"
+  },
+  {
+   "id": "hx-262",
+   "title": "楔子：意志高于一切",
+   "kind": "楔子",
+   "collection": "未收录补录",
+   "origin": "群聊",
+   "file": "hx-262-意志高于一切.md",
+   "chars": 4480,
+   "date": "2026-12-15 00:00:00",
+   "date_level": "A",
+   "date_note": "日期取自作者文件名中的发布日期（未到时分）",
+   "source_hash": "b3318bcf57002107"
+  },
+  {
+   "id": "hx-263",
+   "title": "四格漫画：战后五年之大变局",
+   "kind": "四格漫画",
+   "collection": "未收录补录",
+   "origin": "群聊",
+   "file": "hx-263-战后五年之大变局.md",
+   "chars": 4118,
+   "date": "2026-12-15 00:00:00",
+   "date_level": "A",
+   "date_note": "日期取自作者文件名中的发布日期（未到时分）",
+   "source_hash": "4a54e64eeda16591"
   }
  ]
 }
