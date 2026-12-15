@@ -27,7 +27,7 @@
   "长歌"
  ],
  "grade_rule": "tools/grading.py（乙方案：频次+占比+篇内排名+发言次数）",
- "huaxu_scan_hash": "998e9e1e3c819d17ca1a50048f4e53bf52a50cdd",
+ "huaxu_scan_hash": "948e521f94f5c437e07f1996b2e30ea3f001c856",
  "grade_dist": {
   "红": 707,
   "橙": 653,

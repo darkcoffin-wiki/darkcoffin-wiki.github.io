@@ -134,6 +134,8 @@ def _speaker(text):
 
 def _para(text):
     """一行正文 → <p>，【场外】/【检定】/【骰】 加降权 class，玩家名标蓝，表情换图。"""
+    if text.startswith("↪ "):
+        return '<p class="rl rl-rep">%s</p>' % faces.inline(html.escape(text))
     img = faces.line_img(text)
     if img:
         return '<p class="rl rec-f-row">%s</p>' % img
