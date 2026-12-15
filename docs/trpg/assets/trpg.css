@@ -243,3 +243,8 @@ li.tl-item.hide{display:none}
 .rec-xlink .sep{color:var(--muted);margin:0 .35rem}
 .rec-book-h{display:flex;flex-wrap:wrap;gap:.5rem;align-items:baseline}
 .rec-note{font-size:.85rem}
+/* 场次志开头的「查看本场跑团记录」按钮 */
+.sess-page .sess-rec-link{margin:1rem 0 .9rem}
+.sess-page .sess-rec-btn{display:inline-block;padding:.5rem .95rem;border-radius:999px;background:var(--accent);
+ color:#fff;font-weight:600;font-size:.9rem;text-decoration:none;border-bottom:0}
+.sess-page .sess-rec-btn:hover{text-decoration:none;opacity:.9}

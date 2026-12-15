@@ -681,6 +681,8 @@ def render_session(s, i, sess, seasons_by_name):
             '　<a href="../dice.html">骰点复核</a></p>'
             % ("（季志的骰点栏为空，与复核结果一致）" if s["n_dice"] == 0 else
                "（季志列了 %d 条，复核时没在这段记录里找到对应条目）" % s["n_dice"]))
+    raw_btn = ('<p class="sess-rec-link"><a class="sess-rec-btn" href="../raw/%s/%02d.html">查看本场跑团记录</a></p>'
+               % (common.slugify(s['season']), s['no']))
     return f"""<article class="sess-page">
 <nav class="crumbs"><a href="../index.html">跑团首页</a> ·
   <a href="../season/{season_slug(s['season'])}.html">{html.escape(group_label(s['season']))}</a> ·
@@ -690,6 +692,7 @@ def render_session(s, i, sess, seasons_by_name):
    {('· ' + html.escape(badge)) if badge else ''}</p>
 {_rec_html}
 <nav class="toc" id="toc"><h2 class="plain">目录</h2><ol>{toc}</ol></nav>
+{raw_btn}
 {''.join(fields)}
 {extra}
 {nav_prev_next(sess, i)}
@@ -1454,6 +1457,11 @@ REC_CSS = """
 .rec-xlink .sep{color:var(--muted);margin:0 .35rem}
 .rec-book-h{display:flex;flex-wrap:wrap;gap:.5rem;align-items:baseline}
 .rec-note{font-size:.85rem}
+/* 场次志开头的「查看本场跑团记录」按钮 */
+.sess-page .sess-rec-link{margin:1rem 0 .9rem}
+.sess-page .sess-rec-btn{display:inline-block;padding:.5rem .95rem;border-radius:999px;background:var(--accent);
+ color:#fff;font-weight:600;font-size:.9rem;text-decoration:none;border-bottom:0}
+.sess-page .sess-rec-btn:hover{text-decoration:none;opacity:.9}
 """
 
 TRPG_CSS = """/* 黑柩跑团 Wiki · 专有样式（共享样式见 ../assets/style.css） */
