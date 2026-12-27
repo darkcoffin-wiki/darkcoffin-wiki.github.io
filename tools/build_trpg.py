@@ -390,7 +390,7 @@ def page(title, body, rel, extra_head="", body_class=""):
     <a class="nav-other" href="{rel}../index.html" title="三站入口">联合首页</a>
   </nav>
   <div class="search-wrap">
-    <input id="q" type="search" placeholder="搜索场次或季…" autocomplete="off" aria-label="搜索">
+    <input id="q" type="search" placeholder="搜索标题、标签或正文…" autocomplete="off" aria-label="搜索">
     <div id="q-results" class="q-results" hidden></div>
   </div>
 </header>
@@ -1293,8 +1293,10 @@ def main():
         n += write_if_changed(os.path.join(OUT, "raw", "index.html"),
                               page("跑团记录", trpg_raw.render_index(books, season_meta),
                                    rel="../", body_class="rec"))
-        n += write_if_changed(os.path.join(TRPG_SRC, "raw_stats.json"),
-                              json.dumps(RAW_INFO, ensure_ascii=False, indent=1) + "\n")
+        if not os.environ.get("WIKI_READONLY_DATA"):
+            n += write_if_changed(os.path.join(TRPG_SRC, "raw_stats.json"),
+                                  json.dumps(RAW_INFO, ensure_ascii=False, indent=1) + "\n")
+
 
     if DICE:
         n += write_if_changed(os.path.join(OUT, "dice.html"),

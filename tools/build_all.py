@@ -40,6 +40,8 @@ def run(tool, *extra):
     p = subprocess.run([PY, os.path.join(W, "tools", tool)] + list(extra), cwd=W,
                        capture_output=True, text=True, encoding="utf-8",
                        errors="replace")
+    if p.returncode:
+        raise SystemExit((p.stdout or "") + (p.stderr or ""))
     return p.returncode, ((p.stdout or "") + (p.stderr or "")).strip()
 
 
@@ -422,7 +424,10 @@ def build_app():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--clean", action="store_true")
+    ap.add_argument("--no-push", action="store_true", help="Build from existing data without source-data writes or publishing")
     args = ap.parse_args()
+    if args.no_push:
+        os.environ["WIKI_READONLY_DATA"] = "1"
     lock = os.path.join(W, "tools", ".build.lock")
     with open(lock, "w", encoding="utf-8") as fh:
         fh.write(str(os.getpid()))
@@ -434,10 +439,11 @@ def main():
         print("已清空 docs/")
 
     n = 0
-    for tool, label in (("scan_people_huaxu.py", "花絮人物扫描"),
-                        ("tag_entries.py", "标签")):
-        code, out = run(tool)
-        print("[%s] %s %s" % ("OK " if code == 0 else "FAIL", label, out[-220:]))
+    if not args.no_push:
+        for tool, label in (("scan_people_huaxu.py", "花絮人物扫描"),
+                            ("tag_entries.py", "标签")):
+            code, out = run(tool)
+            print("[%s] %s %s" % ("OK " if code == 0 else "FAIL", label, out[-220:]))
     for tool, label in (("build_site.py", "花絮站"), ("build_trpg.py", "跑团站"),
                         ("build_lore.py", "设定站"),
                         ("build_report.py", "分析站")):
@@ -469,6 +475,11 @@ def main():
     print("[%s] 抛光 %s" % ("OK " if code == 0 else "FAIL", out.strip()[:120]))
 
     # 离线包清单：必须放在最后，前面所有页面都已写完，哈希才是最终内容的哈希
+    code, out = run("build_ft.py")
+    print("[%s] full-text %s" % ("OK" if code == 0 else "FAIL", out))
+    if code:
+        raise SystemExit(code)
+
     code, out = run("build_manifest.py", "--root", "docs", "--site", "wiki",
                     "--base", "https://darkcoffin-wiki.hubingsf.cn/",
                     "--out", "docs/manifest.json", "--exclude",
@@ -476,8 +487,11 @@ def main():
     print("[%s] 离线清单 %s" % ("OK " if code == 0 else "FAIL", out.strip()[:160]))
 
     # 构建完成后自动推送 App 内容热更新（增量版本链，协议 v3）
-    code, out = run("push_hot.py")
-    print("[%s] App 热更新 %s" % ("OK " if code == 0 else "FAIL", out.strip()[-400:]))
+    if not args.no_push:
+        code, out = run("push_hot.py")
+        print("[%s] App 热更新 %s" % ("OK " if code == 0 else "FAIL", out.strip()[-400:]))
+    else:
+        print("[SKIP] push_hot.py (--no-push)")
 
     print(json.dumps({"joint_index_written": n}, ensure_ascii=False))
 

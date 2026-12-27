@@ -1,0 +1,105 @@
+{
+  "status": "PASS",
+  "checks": [
+    "extractor",
+    "idempotent bytes and mtimes",
+    "complete scoped inventory",
+    "all links exist",
+    "raw mapping",
+    "report asset copies",
+    "shard sizes and hashes",
+    "required session text",
+    "raw-only content",
+    "total counts"
+  ],
+  "shards": [
+    [
+      "huaxu_entry.json.gz",
+      263
+    ],
+    [
+      "lore_entry.json.gz",
+      639
+    ],
+    [
+      "report_entry.json.gz",
+      21
+    ],
+    [
+      "trpg_season.json.gz",
+      17
+    ],
+    [
+      "trpg_session.json.gz",
+      152
+    ],
+    [
+      "trpg_raw.json.gz",
+      305
+    ]
+  ],
+  "rebuild": {
+    "version": 1,
+    "docs": 1397,
+    "chars": 14031270,
+    "shards": [
+      {
+        "file": "huaxu_entry.json.gz",
+        "site": "huaxu",
+        "group": "entry",
+        "docs": 263,
+        "chars": 812761,
+        "bytes": 1045015,
+        "sha256": "adfd50d8fe1ad54e2648e3f644cbdf0d45962c6e6ef64b1116f27983a28dcb2b"
+      },
+      {
+        "file": "lore_entry.json.gz",
+        "site": "lore",
+        "group": "entry",
+        "docs": 639,
+        "chars": 618244,
+        "bytes": 747674,
+        "sha256": "41e9d0cc219795964731ceb50ff2550a3138dadc7488b0af0671ba569c9eb943"
+      },
+      {
+        "file": "report_entry.json.gz",
+        "site": "report",
+        "group": "entry",
+        "docs": 21,
+        "chars": 1308844,
+        "bytes": 1410495,
+        "sha256": "d795999729b3583adbc980dca6b1552cbfaaca1188425cbba01bab51cd3ae90c"
+      },
+      {
+        "file": "trpg_season.json.gz",
+        "site": "trpg",
+        "group": "season",
+        "docs": 17,
+        "chars": 634913,
+        "bytes": 717026,
+        "sha256": "218c800341409b4c1589d32a63b0ff73989675fcd893072acaf8ec86c2860f36"
+      },
+      {
+        "file": "trpg_session.json.gz",
+        "site": "trpg",
+        "group": "session",
+        "docs": 152,
+        "chars": 1041400,
+        "bytes": 1184928,
+        "sha256": "160a486b3fa46fe461e592c59d03743d63562382dab5fda74f74aa61e4be3fb2"
+      },
+      {
+        "file": "trpg_raw.json.gz",
+        "site": "trpg",
+        "group": "raw",
+        "docs": 305,
+        "chars": 9615108,
+        "bytes": 7974415,
+        "sha256": "d6c80d81f8b71875fa99c85d3a194e63a5bd0d418f544c61836f68b46ba08846"
+      }
+    ],
+    "built": "2026-12-26T20:33:57+00:00",
+    "written": 0,
+    "seconds": 10.512
+  }
+}

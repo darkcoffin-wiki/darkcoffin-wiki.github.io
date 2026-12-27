@@ -334,7 +334,7 @@ def page(title, body, self_rel="", up="../", extra_head="", show_search=True,
     if foot_note is None:
         foot_note = "本站报告由 AI 依据《黑柩》设定集整理撰写，属读者分析，非作者设定原文。"
     search = ('<div class="search-wrap">'
-              '<input id="q" type="search" placeholder="搜索报告与章节…" '
+              '<input id="q" type="search" placeholder="搜索标题、标签或正文…" '
               'autocomplete="off" aria-label="搜索">'
               '<div id="q-results" class="q-results" hidden></div></div>'
               if show_search else "")

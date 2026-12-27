@@ -281,7 +281,7 @@ def page(title, body, rel, extra_head="", body_class=""):
     <a class="nav-other" href="{rel}../index.html" title="三站入口">联合首页</a>
   </nav>
   <div class="search-wrap">
-    <input id="q" type="search" placeholder="搜索词条…" autocomplete="off" aria-label="搜索">
+    <input id="q" type="search" placeholder="搜索标题、标签或正文…" autocomplete="off" aria-label="搜索">
     <div id="q-results" class="q-results" hidden></div>
   </div>
 </header>

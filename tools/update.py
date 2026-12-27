@@ -147,6 +147,7 @@ def main():
     print(run(["tools/tag_entries.py", "--only-new", "--report"]))
     if not args.no_build:
         print(run(["tools/build_site.py"]))
+        print(run(["tools/build_ft.py"]))
 
 
 if __name__ == "__main__":

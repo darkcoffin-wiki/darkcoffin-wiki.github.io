@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "exit_code": 0,
+  "files": 2192,
+  "byte_changes": [
+    "manifest.json"
+  ],
+  "manifest_changed_fields": [
+    "generated_at"
+  ],
+  "content_and_version_identical": true,
+  "push_skipped": true
+}

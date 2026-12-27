@@ -1,0 +1,1956 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "label": "390 trpg: no FT before input",
+      "pass": true
+    },
+    {
+      "label": "390 trpg: no FT rendered before input",
+      "pass": true
+    },
+    {
+      "label": "390 trpg 顺风车: results",
+      "pass": true
+    },
+    {
+      "label": "390 trpg 顺风车: context marked",
+      "pass": true
+    },
+    {
+      "label": "390 trpg: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "label": "required session result",
+      "pass": true
+    },
+    {
+      "label": "390 顺风车: raw/read deduplication",
+      "pass": true
+    },
+    {
+      "label": "390 trpg 六根: results",
+      "pass": true
+    },
+    {
+      "label": "390 trpg 六根: context marked",
+      "pass": true
+    },
+    {
+      "label": "390 trpg: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "label": "raw record result",
+      "pass": true
+    },
+    {
+      "label": "390 六根: raw/read deduplication",
+      "pass": true
+    },
+    {
+      "label": "390: raw-only content retained",
+      "pass": true
+    },
+    {
+      "label": "390 trpg 竖棺: results",
+      "pass": true
+    },
+    {
+      "label": "390 trpg 竖棺: context marked",
+      "pass": true
+    },
+    {
+      "label": "390 trpg: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "label": "390 竖棺: raw/read deduplication",
+      "pass": true
+    },
+    {
+      "label": "390 trpg: scoped requests and cache",
+      "pass": true
+    },
+    {
+      "label": "clickable marked result",
+      "pass": true
+    },
+    {
+      "label": "trpg: clicked page exists",
+      "pass": true
+    },
+    {
+      "label": "390 huaxu: no FT before input",
+      "pass": true
+    },
+    {
+      "label": "390 huaxu: no FT rendered before input",
+      "pass": true
+    },
+    {
+      "label": "390 huaxu 竖棺: results",
+      "pass": true
+    },
+    {
+      "label": "390 huaxu 竖棺: context marked",
+      "pass": true
+    },
+    {
+      "label": "390 huaxu: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "label": "390 huaxu: scoped requests and cache",
+      "pass": true
+    },
+    {
+      "label": "clickable marked result",
+      "pass": true
+    },
+    {
+      "label": "huaxu: clicked page exists",
+      "pass": true
+    },
+    {
+      "label": "390 lore: no FT before input",
+      "pass": true
+    },
+    {
+      "label": "390 lore: no FT rendered before input",
+      "pass": true
+    },
+    {
+      "label": "390 lore 细胞: results",
+      "pass": true
+    },
+    {
+      "label": "390 lore 细胞: context marked",
+      "pass": true
+    },
+    {
+      "label": "390 lore: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "label": "390 lore: scoped requests and cache",
+      "pass": true
+    },
+    {
+      "label": "clickable marked result",
+      "pass": true
+    },
+    {
+      "label": "lore: clicked page exists",
+      "pass": true
+    },
+    {
+      "label": "390 report: no FT before input",
+      "pass": true
+    },
+    {
+      "label": "390 report: no FT rendered before input",
+      "pass": true
+    },
+    {
+      "label": "390 report 官僚: results",
+      "pass": true
+    },
+    {
+      "label": "390 report 官僚: context marked",
+      "pass": true
+    },
+    {
+      "label": "390 report: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "label": "390 report: scoped requests and cache",
+      "pass": true
+    },
+    {
+      "label": "clickable marked result",
+      "pass": true
+    },
+    {
+      "label": "report: clicked page exists",
+      "pass": true
+    },
+    {
+      "label": "1280 trpg: no FT before input",
+      "pass": true
+    },
+    {
+      "label": "1280 trpg: no FT rendered before input",
+      "pass": true
+    },
+    {
+      "label": "1280 trpg 顺风车: results",
+      "pass": true
+    },
+    {
+      "label": "1280 trpg 顺风车: context marked",
+      "pass": true
+    },
+    {
+      "label": "1280 trpg: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "label": "required session result",
+      "pass": true
+    },
+    {
+      "label": "1280 顺风车: raw/read deduplication",
+      "pass": true
+    },
+    {
+      "label": "1280 trpg 六根: results",
+      "pass": true
+    },
+    {
+      "label": "1280 trpg 六根: context marked",
+      "pass": true
+    },
+    {
+      "label": "1280 trpg: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "label": "raw record result",
+      "pass": true
+    },
+    {
+      "label": "1280 六根: raw/read deduplication",
+      "pass": true
+    },
+    {
+      "label": "1280: raw-only content retained",
+      "pass": true
+    },
+    {
+      "label": "1280 trpg 竖棺: results",
+      "pass": true
+    },
+    {
+      "label": "1280 trpg 竖棺: context marked",
+      "pass": true
+    },
+    {
+      "label": "1280 trpg: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "label": "1280 竖棺: raw/read deduplication",
+      "pass": true
+    },
+    {
+      "label": "1280 trpg: scoped requests and cache",
+      "pass": true
+    },
+    {
+      "label": "clickable marked result",
+      "pass": true
+    },
+    {
+      "label": "trpg: clicked page exists",
+      "pass": true
+    },
+    {
+      "label": "1280 huaxu: no FT before input",
+      "pass": true
+    },
+    {
+      "label": "1280 huaxu: no FT rendered before input",
+      "pass": true
+    },
+    {
+      "label": "1280 huaxu 竖棺: results",
+      "pass": true
+    },
+    {
+      "label": "1280 huaxu 竖棺: context marked",
+      "pass": true
+    },
+    {
+      "label": "1280 huaxu: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "label": "1280 huaxu: scoped requests and cache",
+      "pass": true
+    },
+    {
+      "label": "clickable marked result",
+      "pass": true
+    },
+    {
+      "label": "huaxu: clicked page exists",
+      "pass": true
+    },
+    {
+      "label": "1280 lore: no FT before input",
+      "pass": true
+    },
+    {
+      "label": "1280 lore: no FT rendered before input",
+      "pass": true
+    },
+    {
+      "label": "1280 lore 细胞: results",
+      "pass": true
+    },
+    {
+      "label": "1280 lore 细胞: context marked",
+      "pass": true
+    },
+    {
+      "label": "1280 lore: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "label": "1280 lore: scoped requests and cache",
+      "pass": true
+    },
+    {
+      "label": "clickable marked result",
+      "pass": true
+    },
+    {
+      "label": "lore: clicked page exists",
+      "pass": true
+    },
+    {
+      "label": "1280 report: no FT before input",
+      "pass": true
+    },
+    {
+      "label": "1280 report: no FT rendered before input",
+      "pass": true
+    },
+    {
+      "label": "1280 report 官僚: results",
+      "pass": true
+    },
+    {
+      "label": "1280 report 官僚: context marked",
+      "pass": true
+    },
+    {
+      "label": "1280 report: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "label": "1280 report: scoped requests and cache",
+      "pass": true
+    },
+    {
+      "label": "clickable marked result",
+      "pass": true
+    },
+    {
+      "label": "report: clicked page exists",
+      "pass": true
+    },
+    {
+      "label": "nested path and AND",
+      "pass": true
+    },
+    {
+      "label": "case insensitive",
+      "pass": true
+    },
+    {
+      "label": "original title search",
+      "pass": true
+    },
+    {
+      "label": "empty input hidden",
+      "pass": true
+    },
+    {
+      "label": "special character query stays text: <script>alert(1)</script>",
+      "pass": true
+    },
+    {
+      "label": "special character query stays text: <>&\"'",
+      "pass": true
+    },
+    {
+      "label": "special character query stays text: .*[a]",
+      "pass": true
+    },
+    {
+      "label": "HTML escaped",
+      "pass": true
+    },
+    {
+      "label": "HTTP-decoded shard and unsafe body snippet escaped",
+      "pass": true
+    },
+    {
+      "label": "failed shard preserves title results",
+      "pass": true
+    },
+    {
+      "label": "retry after network recovery",
+      "pass": true
+    },
+    {
+      "label": "unsupported graceful fallback",
+      "pass": true
+    },
+    {
+      "label": "decompressor failure preserves title search",
+      "pass": true
+    },
+    {
+      "label": "debounce cancels unused full-text fetch",
+      "pass": true
+    },
+    {
+      "label": "query cache renders synchronously without requests",
+      "pass": true
+    },
+    {
+      "label": "latest query wins",
+      "pass": true
+    },
+    {
+      "label": "late query cannot reopen empty panel",
+      "pass": true
+    },
+    {
+      "label": "light and dark theme variables",
+      "pass": true
+    },
+    {
+      "label": "JavaScript disabled: static content and links remain available",
+      "pass": true
+    },
+    {
+      "label": "no uncaught JavaScript errors",
+      "pass": true
+    },
+    {
+      "label": "no unexpected browser console errors",
+      "pass": true
+    }
+  ],
+  "results": [
+    {
+      "width": 390,
+      "site": "trpg",
+      "term": "顺风车",
+      "status": "共 74 条，显示前 30 条",
+      "hidden": false,
+      "left": 16,
+      "right": 374,
+      "scroll": 390,
+      "rows": [
+        {
+          "title": "玩家角色 小智、鸣、joy（joy）、绯多木、顺风车；NPC 路絮、镜缘、川崎罗、阿拉莎、鸣十二",
+          "href": "session/duan-tuan-shu-guan-01.html#f-present",
+          "snippet": "正文匹配 · …）\n五、在场\n玩家角色 小智、鸣、joy（joy）、绯多木、顺风车；NPC 路絮、镜缘、川崎罗、阿拉莎、鸣十二、引导员甲／乙／丙、富贵集团\"狱警\"（安保）、1号（蚀血教教母）、齐藤优子、薇薇安（花边白…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "顺风车",
+          "href": "session/duan-tuan-shu-guan-01.html#f-present",
+          "snippet": "正文匹配 · …）\n五、在场\n玩家角色 小智、鸣、joy（joy）、绯多木、顺风车；NPC 路絮、镜缘、川崎罗、阿拉莎、鸣十二、引导员甲／乙／丙、富贵集团\"狱警\"（安保）、1号（蚀血教教母）、齐藤优子、薇薇安（花边白…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "四名玩家（小智、鸣、绯多木、joy）与顺风车接受了被迫前往青都的安排，全部入团并各自选定敌对势力",
+          "href": "session/duan-tuan-shu-guan-01.html#f-decisions",
+          "snippet": "正文匹配 · …）\n五、在场\n玩家角色 小智、鸣、joy（joy）、绯多木、顺风车；NPC 路絮、镜缘、川崎罗、阿拉莎、鸣十二、引导员甲／乙／丙、富贵集团\"狱警\"（安保）、1号（蚀血教教母）、齐藤优子、薇薇安（花边白…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "身份分配：小智、鸣、绯多木选职员，joy 选黑客，顺风车选线人（\"管家待定\"）。",
+          "href": "session/duan-tuan-shu-guan-01.html#f-decisions",
+          "snippet": "正文匹配 · …）\n五、在场\n玩家角色 小智、鸣、joy（joy）、绯多木、顺风车；NPC 路絮、镜缘、川崎罗、阿拉莎、鸣十二、引导员甲／乙／丙、富贵集团\"狱警\"（安保）、1号（蚀血教教母）、齐藤优子、薇薇安（花边白…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "顺风车在富贵集团外\"游荡侦查\"，触发安保暗骰并遭大成功直接抓捕——以被擒代替了追捕／战斗轮。",
+          "href": "session/duan-tuan-shu-guan-01.html#f-decisions",
+          "snippet": "正文匹配 · …）\n五、在场\n玩家角色 小智、鸣、joy（joy）、绯多木、顺风车；NPC 路絮、镜缘、川崎罗、阿拉莎、鸣十二、引导员甲／乙／丙、富贵集团\"狱警\"（安保）、1号（蚀血教教母）、齐藤优子、薇薇安（花边白…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "顺风车采纳1号的方案，一拳打爆通风口与管道，并在少女折返狱警时答应\"接下来的事都是你干的\"、承诺",
+          "href": "session/duan-tuan-shu-guan-01.html#f-decisions",
+          "snippet": "正文匹配 · …）\n五、在场\n玩家角色 小智、鸣、joy（joy）、绯多木、顺风车；NPC 路絮、镜缘、川崎罗、阿拉莎、鸣十二、引导员甲／乙／丙、富贵集团\"狱警\"（安保）、1号（蚀血教教母）、齐藤优子、薇薇安（花边白…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "顺风车接受1号的\"亲吻\"赐血，成为血族（血名莫·斯卡雷特），放弃人类身份。",
+          "href": "session/duan-tuan-shu-guan-01.html#f-decisions",
+          "snippet": "正文匹配 · …）\n五、在场\n玩家角色 小智、鸣、joy（joy）、绯多木、顺风车；NPC 路絮、镜缘、川崎罗、阿拉莎、鸣十二、引导员甲／乙／丙、富贵集团\"狱警\"（安保）、1号（蚀血教教母）、齐藤优子、薇薇安（花边白…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "玩家角色 joy、鸣、小智、绯多木、顺风车；NPC 齐藤优子、1号（蚀血教母）、薇薇安、引导员乙",
+          "href": "session/duan-tuan-shu-guan-02.html#f-present",
+          "snippet": "正文匹配 · …社会保障中心\n五、在场\n玩家角色 joy、鸣、小智、绯多木、顺风车；NPC 齐藤优子、1号（蚀血教母）、薇薇安、引导员乙／丙、阿拉莎、R（机密委顾问）、面试官、李副总监、宋总监、小雯、大天、小张（文印…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "顺风车",
+          "href": "session/duan-tuan-shu-guan-02.html#f-present",
+          "snippet": "正文匹配 · …社会保障中心\n五、在场\n玩家角色 joy、鸣、小智、绯多木、顺风车；NPC 齐藤优子、1号（蚀血教母）、薇薇安、引导员乙／丙、阿拉莎、R（机密委顾问）、面试官、李副总监、宋总监、小雯、大天、小张（文印…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "顺风车依1号指示咬死囚犯甲（帝国号角线人）并吸血，进一步绑定蚀血教路线。",
+          "href": "session/duan-tuan-shu-guan-02.html#f-decisions",
+          "snippet": "正文匹配 · …社会保障中心\n五、在场\n玩家角色 joy、鸣、小智、绯多木、顺风车；NPC 齐藤优子、1号（蚀血教母）、薇薇安、引导员乙／丙、阿拉莎、R（机密委顾问）、面试官、李副总监、宋总监、小雯、大天、小张（文印…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "顺风车接受1号的膝枕与身世交底，并以\"拉勾\"约定\"不逼杀人\"。",
+          "href": "session/duan-tuan-shu-guan-02.html#f-decisions",
+          "snippet": "正文匹配 · …社会保障中心\n五、在场\n玩家角色 joy、鸣、小智、绯多木、顺风车；NPC 齐藤优子、1号（蚀血教母）、薇薇安、引导员乙／丙、阿拉莎、R（机密委顾问）、面试官、李副总监、宋总监、小雯、大天、小张（文印…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "玩家角色 余烬（前半主导）、joy、鸣、小智、绯多木、顺风车；NPC 唐晖、高冒（电话）、徐胜利",
+          "href": "session/duan-tuan-shu-guan-03.html#f-present",
+          "snippet": "正文匹配 · …在场\n玩家角色 余烬（前半主导）、joy、鸣、小智、绯多木、顺风车；NPC 唐晖、高冒（电话）、徐胜利、北沙政府矿物资源部代表、帝国租界经济局代表、光胜帝国情报组、光胜特务处与内卫、帝国间谍、鸣十三、…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "顺风车",
+          "href": "session/duan-tuan-shu-guan-03.html#f-present",
+          "snippet": "正文匹配 · …在场\n玩家角色 余烬（前半主导）、joy、鸣、小智、绯多木、顺风车；NPC 唐晖、高冒（电话）、徐胜利、北沙政府矿物资源部代表、帝国租界经济局代表、光胜帝国情报组、光胜特务处与内卫、帝国间谍、鸣十三、…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "玩家角色 顺风车、余烬、joy（joy，扮演 sad／大聪明）、绯多木、小智、鸣（鸣十三）、骰子",
+          "href": "session/duan-tuan-shu-guan-04.html#f-present",
+          "snippet": "正文匹配 · …食堂、B1F 北侧通风管道、富贵堂超市\n五、在场\n玩家角色 顺风车、余烬、joy（joy，扮演 sad／大聪明）、绯多木、小智、鸣（鸣十三）、骰子机器人相关线索（白夜瞳线与鸣）；NPC 薇薇安、1 号…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "顺风车",
+          "href": "session/duan-tuan-shu-guan-04.html#f-present",
+          "snippet": "正文匹配 · …食堂、B1F 北侧通风管道、富贵堂超市\n五、在场\n玩家角色 顺风车、余烬、joy（joy，扮演 sad／大聪明）、绯多木、小智、鸣（鸣十三）、骰子机器人相关线索（白夜瞳线与鸣）；NPC 薇薇安、1 号…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第5场",
+          "href": "session/duan-tuan-shu-guan-05.html",
+          "snippet": "正文匹配 · … 人事部、9F 宿舍区、2F 宣传部、26F 男厕、B5F（顺风车房间、1 号房间、电梯井／缆绳）、应急电梯内部、富贵园区天台／40F 雅阁与藏珍／书房\n五、在场\n玩家角色 余烬、顺风车、joy（sa…",
+          "marks": [
+            "顺风车",
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第4场",
+          "href": "session/duan-tuan-shu-guan-04.html",
+          "snippet": "正文匹配 · …食堂、B1F 北侧通风管道、富贵堂超市\n五、在场\n玩家角色 顺风车、余烬、joy（joy，扮演 sad／大聪明）、绯多木、小智、鸣（鸣十三）、骰子机器人相关线索（白夜瞳线与鸣）；NPC 薇薇安、1 号…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第8场",
+          "href": "session/duan-tuan-shu-guan-08.html",
+          "snippet": "正文匹配 · …」酒吧；富贵汽车厂区；光胜工人学校线上\n五、在场\n玩家角色 顺风车（顺风车）、小智（小智）、余烬（余烬）、joy／sad（joy，本场后段与左刃一行会合）、鸣（本场未赶上，KP 记「鸣没赶上，还在工厂…",
+          "marks": [
+            "顺风车",
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第2场",
+          "href": "session/duan-tuan-shu-guan-02.html",
+          "snippet": "正文匹配 · …社会保障中心\n五、在场\n玩家角色 joy、鸣、小智、绯多木、顺风车；NPC 齐藤优子、1号（蚀血教母）、薇薇安、引导员乙／丙、阿拉莎、R（机密委顾问）、面试官、李副总监、宋总监、小雯、大天、小张（文印…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第1场",
+          "href": "session/duan-tuan-shu-guan-01.html",
+          "snippet": "正文匹配 · …）\n五、在场\n玩家角色 小智、鸣、joy（joy）、绯多木、顺风车；NPC 路絮、镜缘、川崎罗、阿拉莎、鸣十二、引导员甲／乙／丙、富贵集团\"狱警\"（安保）、1号（蚀血教教母）、齐藤优子、薇薇安（花边白…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第9场",
+          "href": "session/duan-tuan-shu-guan-09.html",
+          "snippet": "正文匹配 · …6F 左刃办公室；光胜工人学校（线上）\n五、在场\n玩家角色 顺风车（顺风车）、鸣（鸣；后段其份额由 KP 托管为鸣十三）、余烬（余烬）、小智（小智）、joy／sad（joy）｜NPC 小潘（潘月行）、…",
+          "marks": [
+            "顺风车",
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第6场",
+          "href": "session/duan-tuan-shu-guan-06.html",
+          "snippet": "正文匹配 · …》游戏内的富贵大厦十日\n五、在场\n玩家角色 余烬、小智、鸣、顺风车；NPC 唐晖、镜缘（中分山）、高冒、高领、苍鬼、云飞、左刃、齐藤（仅被提及）、查莉（游戏制作人，未直接出场）、小潘、志哥、武装特种部…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第3场",
+          "href": "session/duan-tuan-shu-guan-03.html",
+          "snippet": "正文匹配 · …在场\n玩家角色 余烬（前半主导）、joy、鸣、小智、绯多木、顺风车；NPC 唐晖、高冒（电话）、徐胜利、北沙政府矿物资源部代表、帝国租界经济局代表、光胜帝国情报组、光胜特务处与内卫、帝国间谍、鸣十三、…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第7场",
+          "href": "session/duan-tuan-shu-guan-07.html",
+          "snippet": "正文匹配 · …玩家角色 绯多木（绯多木）、joy／花名 sad（joy）、顺风车（顺风车）、小智（小智）、鸣（鸣）、余烬（余烬，本场后半「余烬休息」，其份额以托管操作鸣十三的形式继续）｜NPC 齐藤（富贵集团副总经…",
+          "marks": [
+            "顺风车",
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第11场",
+          "href": "session/duan-tuan-shu-guan-11.html",
+          "snippet": "正文匹配 · …语劝入决斗并获变身器）、joy（随鸣到场，被鸣偷吃爆米花）、顺风车（在 10 楼遇地震、其后到高架桥、成为富贵特勤）、小智（随左刃开车到场，目击薇薇安一幕）、余烬（收到鸣十三信息）、左刃（与小智同行）…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第10场",
+          "href": "session/duan-tuan-shu-guan-10.html",
+          "snippet": "正文匹配 · …裁」身份发言）。玩家账号中 空调 为全系列唯一 KP 账号，顺风车（旁白记其在 10 楼）、余烬、小智 本场无独立台词。\n六、剧情摘要\n（一）复兴党党部两份会议记录：自杀事件与南青都工厂案\n本场以两段…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 · 团志",
+          "href": "season/duan-tuan-shu-guan.html",
+          "snippet": "正文匹配 · …层号） 北沙海关送别后众人受希联机密委之托潜入富贵集团，线人顺风车被安保擒入牢房，被蚀血教教母 1 号赐血变成血族「莫·斯卡雷特」。 记录\n第 2 场 2026-08-22 18:59 ~ 2026-…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "第一季·星灯之谜 第2场",
+          "href": "session/di-yi-ji-xing-deng-zhi-mi-02.html",
+          "snippet": "正文匹配 · …案\n第二天上午十点后，队长安排先赴贫民窟，云己则搭治安团长的顺风车去公园「因为那边出事了」。下车时贫民的手纷纷抓住队长的脚乞讨；虾饺脱下裤子「（不可说）起来」，部分贫民宁愿被尿泡着也不走，哈斯塔露脸做…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "幕间季二·狂飙 · 第 4 场",
+          "href": "raw/mu-jian-ji-er-kuang-biao/04.html",
+          "snippet": "正文匹配 · …器商的发家致富，以及一些科技公司的发展，都可以说是搭上了这股顺风车，而武术也是这样的，他与前两者不同的地方在于，是人自身的力量，类似于一种底牌，最后，在座各位都是大佬级别的人物，谁不希望自己身边有几个…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "第一季·星灯之谜 · 季志",
+          "href": "season/di-yi-ji-xing-deng-zhi-mi.html",
+          "snippet": "正文匹配 · …）\n第二天上午十点后，队长安排先赴贫民窟，云己则搭治安团长的顺风车去公园「因为那边出事了」。下车时贫民的手纷纷抓住队长的脚乞讨；虾饺脱下裤子「（不可说）起来」，部分贫民宁愿被尿泡着也不走，哈斯塔露脸做…",
+          "marks": [
+            "顺风车"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "site": "trpg",
+      "term": "六根",
+      "status": "共 12 条",
+      "hidden": false,
+      "left": 16,
+      "right": 374,
+      "scroll": 390,
+      "rows": [
+        {
+          "title": "第七季·太阳照常升起 · 第 26 场",
+          "href": "raw/di-qi-ji-tai-yang-zhao-chang-sheng-qi/26.html",
+          "snippet": "正文匹配 · …上去帮我搭个话，打听打听”\n泡泡：“不去，色即是空空即是色，六根清净阿弥陀佛。”\n【图片】\n正当交往是吧\n泡泡：“在建设社会主义的道路上怎么能沉迷于奶头乐！”\n千分：“emmmm,那我们就打听不到东西…",
+          "marks": [
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·食龙则肥 · 第 4 场",
+          "href": "raw/duan-tuan-shi-long-ze-fei/04.html",
+          "snippet": "正文匹配 · …人间太岁神啊”\n【图片】\n场外鸣：我现在看到这个就想起 余烬六根 然后就想笑\n↪ 回复 空调（08-07 23:50）：（相当于酒中仙）\n由于愧疚和保护欲 镜缘对小智好感+1（高值递减）\n近期积累好感…",
+          "marks": [
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·食龙则肥 · 第 6 场",
+          "href": "raw/duan-tuan-shi-long-ze-fei/06.html",
+          "snippet": "正文匹配 · …我不行了\n空调：规律作息这一块\n鸣：《黑神话：余烬》里的余烬六根\n【图片】\n鸣：那天晚上我真笑死了，我和小智的技能是六根器其中两个。我真的，这个我记到现在依旧想笑\n【图片】\n场外寂风：哦确实复活了（\n…",
+          "marks": [
+            "六根",
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·竖棺 · 第 1 场",
+          "href": "raw/duan-tuan-shu-guan/01.html",
+          "snippet": "正文匹配 · …外生枝了\n场外joy：老玩家正常\n场外joy：你还不知道余烬六根呢\n场外joy：可以去看看玩家档案\njoy调查结果2\n齐藤专属楼？的更多回复\n路过的好人：乐了，真以为我不敢开你是吧。但你说得对，咱们活…",
+          "marks": [
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·竖棺 · 第 2 场",
+          "href": "raw/duan-tuan-shu-guan/02.html",
+          "snippet": "正文匹配 · …人\n检定心理学 → 失败（61/50）\n场外joy：赞美余烬六根\n小智：＃偷摸吃了一个酒心巧克力，发现自己好像明白齐藤在想什么了\n1号：“（摊手）齐藤小姐可是我们这次前来的目的。你嘛，你是惊喜哦。不要…",
+          "marks": [
+            "六根"
+          ]
+        },
+        {
+          "title": "第七季·太阳照常升起 · 第 26 场 原文",
+          "href": "raw/di-qi-ji-tai-yang-zhao-chang-sheng-qi/26-raw.html",
+          "snippet": "正文匹配 · … Atlach Isengard：“不去，色即是空空即是色，六根清净阿弥陀佛。”\n[11-15 23:25] Atlach Isengard：“在建设社会主义的道路上怎么能沉迷于奶头乐！”\n[11-1…",
+          "marks": [
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·西沙 · 第 3 场",
+          "href": "raw/duan-tuan-xi-sha/03.html",
+          "snippet": "正文匹配 · …）：我今天实验也得七点结束\n空调：我突然想吐槽\n空调：余烬的六根分了两根，一根阿赖耶识给鸣，一根酒中仙给你\n↪ 回复 小智（04-29 11:25）：其实我是小余烬你们知道吗\n【图片 ×2】\n魂兮归来…",
+          "marks": [
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·食龙则肥 · 第 4 场 原文",
+          "href": "raw/duan-tuan-shi-long-ze-fei/04-raw.html",
+          "snippet": "正文匹配 · …[08-08 00:01] 鸣：（我现在看到这个就想起 余烬六根 然后就想笑）\n↪ 回复 海燕与雷电（08-07 23:50）：（相当于酒中仙）\n[08-08 00:01] 海燕与雷电：【由于愧疚和保…",
+          "marks": [
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·竖棺 · 第 1 场 原文",
+          "href": "raw/duan-tuan-shu-guan/01-raw.html",
+          "snippet": "正文匹配 · …8-21 23:41] joy-llk形态：（你还不知道余烬六根呢）\n[08-21 23:42] joy-llk形态：（可以去看看玩家档案）\n[08-21 23:42] 海燕与雷电：【joy调查结果2…",
+          "marks": [
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·竖棺 · 第 2 场 原文",
+          "href": "raw/duan-tuan-shu-guan/02-raw.html",
+          "snippet": "正文匹配 · …\n[08-22 21:41] joy-llk形态：（赞美余烬六根）\n[08-22 21:41] 小智：＃偷摸吃了一个酒心巧克力，发现自己好像明白齐藤在想什么了\n[08-22 21:41] 海燕与雷电：…",
+          "marks": [
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·食龙则肥 · 第 6 场 原文",
+          "href": "raw/duan-tuan-shi-long-ze-fei/06-raw.html",
+          "snippet": "正文匹配 · …] 小智：没那么羸弱\n[08-10 11:38] 小智：真分六根了\n[08-10 11:45] 海燕与雷电：目前已知的余烬六根\\n酒中仙：酒性检定通过后，可以与酒中仙交谈，修复一切检定。\\n阿赖耶识的…",
+          "marks": [
+            "六根",
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·西沙 · 第 3 场 原文",
+          "href": "raw/duan-tuan-xi-sha/03-raw.html",
+          "snippet": "正文匹配 · …04-29 12:43] 海燕与雷电：我突然想吐槽\\n余烬的六根分了两根，一根阿赖耶识给鸣，一根酒中仙给你\n↪ 回复 小智（04-29 11:25）：其实我是小余烬你们知道吗\n[04-29 13:01…",
+          "marks": [
+            "六根"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "site": "trpg",
+      "term": "竖棺",
+      "status": "共 16 条",
+      "hidden": false,
+      "left": 16,
+      "right": 374,
+      "scroll": 390,
+      "rows": [
+        {
+          "title": "短团·竖棺 第1场",
+          "href": "session/duan-tuan-shu-guan-01.html",
+          "snippet": "正文匹配 · 竖棺 · 第 1 场\n10,103 汉字 · 决策点 7 条 · 骰点 0 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、收场…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第2场",
+          "href": "session/duan-tuan-shu-guan-02.html",
+          "snippet": "正文匹配 · 竖棺 · 第 2 场\n12,335 汉字 · 决策点 7 条 · 骰点 0 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、收场…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第3场",
+          "href": "session/duan-tuan-shu-guan-03.html",
+          "snippet": "正文匹配 · 竖棺 · 第 3 场\n19,316 汉字 · 决策点 10 条 · 骰点 0 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、收…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第4场",
+          "href": "session/duan-tuan-shu-guan-04.html",
+          "snippet": "正文匹配 · 竖棺 · 第 4 场\n13,973 汉字 · 决策点 8 条 · 骰点 28 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、收…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第5场",
+          "href": "session/duan-tuan-shu-guan-05.html",
+          "snippet": "正文匹配 · 竖棺 · 第 5 场\n19,339 汉字 · 决策点 14 条 · 骰点 38 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第6场",
+          "href": "session/duan-tuan-shu-guan-06.html",
+          "snippet": "正文匹配 · 竖棺 · 第 6 场\n16,134 汉字 · 决策点 14 条 · 骰点 23 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第7场",
+          "href": "session/duan-tuan-shu-guan-07.html",
+          "snippet": "正文匹配 · 竖棺 · 第 7 场\n15,140 汉字 · 决策点 12 条 · 骰点 0 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、收…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第8场",
+          "href": "session/duan-tuan-shu-guan-08.html",
+          "snippet": "正文匹配 · 竖棺 · 第 8 场\n14,409 汉字 · 决策点 12 条 · 骰点 0 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、收…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第9场",
+          "href": "session/duan-tuan-shu-guan-09.html",
+          "snippet": "正文匹配 · 竖棺 · 第 9 场\n15,891 汉字 · 决策点 15 条 · 骰点 0 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、收…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第10场",
+          "href": "session/duan-tuan-shu-guan-10.html",
+          "snippet": "正文匹配 · 竖棺 · 第 10 场\n16,945 汉字 · 决策点 17 条 · 骰点 0 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第11场",
+          "href": "session/duan-tuan-shu-guan-11.html",
+          "snippet": "正文匹配 · 竖棺 · 第 11 场\n24,283 汉字 · 决策点 20 条 · 骰点 0 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 · 团志",
+          "href": "season/duan-tuan-shu-guan.html",
+          "snippet": "正文匹配 · 竖棺 团志\n11 场 · 177,868 汉字 ·\n本页 42,623 字符\n骰点（原始记录复核）\n原始记录里本季共 298 条检定；其中 298 条带机器人原文的成败、298 条带目标值。判成败的依…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "季志总览",
+          "href": "season/index.html",
+          "snippet": "正文匹配 · …2 条 · 骰点 438 条（旧稿曾漏收）\n目录 →\n完整\n竖棺\n2026-08-21 20:06 ~ 2026-09-01 03:45，横跨 2026-08\n潜入富贵集团查跳楼案：甲虫收容失效、B5…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·西沙 第10场",
+          "href": "session/duan-tuan-xi-sha-10.html",
+          "snippet": "正文匹配 · … 条。CSV 与卡片不改（事件真实发生）。\n跨团回音\n短团·竖棺/06.view.md:601 余烬【场外】「我在我的短团勇者小队与炮灰小队里有写，余烬把西沙漠的反人类实验都炸平了，算不算正史内容」、…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "跑团记录",
+          "href": "raw/index.html",
+          "snippet": "正文匹配 · …26-08-19 23:38646 字 · 23 条\n短团·竖棺\n11 场 · 366,650 字季志 →\n第 1 场3 节2026-08-21 20:06 ~ 2026-08-22 02:2327,…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·西沙 · 团志",
+          "href": "season/duan-tuan-xi-sha.html",
+          "snippet": "正文匹配 · …时间 2026-04-26～05-05，位于九下之后、食龙与竖棺之前（短团倒数第三本）。结局被后续两团当既定事实使用：竖棺第 6 场余烬【场外】「余烬把西沙漠的反人类实验都炸平了，算不算正史内容」、「…",
+          "marks": [
+            "竖棺",
+            "竖棺"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "site": "huaxu",
+      "term": "竖棺",
+      "status": "共 2 条",
+      "hidden": false,
+      "left": 16,
+      "right": 374,
+      "scroll": 390,
+      "rows": [
+        {
+          "title": "特别内容：竖棺团后的结算",
+          "href": "entry/hx-259-te-bie-nei-rong-shu-guan-tuan-hou-de.html",
+          "snippet": "正文匹配 · …\n——\n尽管“齐藤”依旧统治着富贵集团，但“R”依然给参与“竖棺”行动的玩家们发来了邮件。\n#小智、鸣、绯多木、joy收到了以下邮件。\nR：感谢各位对希联机密委的支持。本次行动的危险程度超出了我们的预…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "花絮：新希联机密国民会议",
+          "href": "entry/hx-253-hua-xu-xin-xi-lian-ji-mi-guo-min-hui-yi.html",
+          "snippet": "正文匹配 · 战后5年4月初，“竖棺”的一个月前。青都市政府群，国民公园地下，国民大会堂——旁边的机密国民会议厅。\n新希联的各个政府建筑，都围绕着最中心的国民公园。国民公园向所有希联居民开放，是希联境内各个公益组织…",
+          "marks": [
+            "竖棺"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "site": "lore",
+      "term": "细胞",
+      "status": "共 2 条",
+      "hidden": false,
+      "left": 16,
+      "right": 374,
+      "scroll": 390,
+      "rows": [
+        {
+          "title": "觉醒之脑",
+          "href": "entry/jue-xing-zhi-nao.html",
+          "snippet": "正文匹配 · …主，也非集体决策：觉醒者们既是觉醒之脑的意识，也是觉醒之脑的细胞。它是原知“觉醒哲学”最伟大的产物，但在“冲破障壁”结局中反过来否定了原知起初的思想。\n一、构思。原知对于“完人文明”的政治上层建筑有自…",
+          "marks": [
+            "细胞"
+          ]
+        },
+        {
+          "title": "原知·斯卡雷特",
+          "href": "entry/yuan-zhi-si-ka-lei-te-2.html",
+          "snippet": "正文匹配 · …和集体决策——“觉醒者”们既是觉醒之脑的意识，也是觉醒之脑的细胞，觉醒之脑以觉醒者们为身体，以觉醒者的思考为大脑，自己拥有了意识；各自独立的“觉醒者”意识和作为一个整体的觉醒之脑意识同时存在，他们通过…",
+          "marks": [
+            "细胞"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "site": "report",
+      "term": "官僚",
+      "status": "共 12 条",
+      "hidden": false,
+      "left": 16,
+      "right": 374,
+      "scroll": 390,
+      "rows": [
+        {
+          "title": "四、行政与官僚",
+          "href": "entry/hei-jiu-liu-guo-zhi-du-bi-jiao-yan-jiu.html#%E5%9B%9B-%E8%A1%8C%E6%94%BF%E4%B8%8E%E5%AE%98%E5%83%9A",
+          "snippet": "正文匹配 · …十个共同维度展开：国家元首与最高权力、权力结构、立法、行政与官僚、司法与刑罚、地方与央地关系、军事、身份与等级、监督与忠诚机制、制度时间线。\n第八章为横向比较，把六国在四个根本问题上的答案并置对照。\n…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "四、行政与官僚",
+          "href": "entry/hei-jiu-liu-guo-zhi-du-bi-jiao-yan-jiu.html#%E5%9B%9B-%E8%A1%8C%E6%94%BF%E4%B8%8E%E5%AE%98%E5%83%9A",
+          "snippet": "正文匹配 · …十个共同维度展开：国家元首与最高权力、权力结构、立法、行政与官僚、司法与刑罚、地方与央地关系、军事、身份与等级、监督与忠诚机制、制度时间线。\n第八章为横向比较，把六国在四个根本问题上的答案并置对照。\n…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "四、行政与官僚",
+          "href": "entry/hei-jiu-liu-guo-zhi-du-bi-jiao-yan-jiu.html#%E5%9B%9B-%E8%A1%8C%E6%94%BF%E4%B8%8E%E5%AE%98%E5%83%9A",
+          "snippet": "正文匹配 · …十个共同维度展开：国家元首与最高权力、权力结构、立法、行政与官僚、司法与刑罚、地方与央地关系、军事、身份与等级、监督与忠诚机制、制度时间线。\n第八章为横向比较，把六国在四个根本问题上的答案并置对照。\n…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "三、行政与官僚",
+          "href": "entry/hei-jiu-liu-guo-zhi-du-bi-jiao-yan-jiu.html#%E4%B8%89-%E8%A1%8C%E6%94%BF%E4%B8%8E%E5%AE%98%E5%83%9A",
+          "snippet": "正文匹配 · …十个共同维度展开：国家元首与最高权力、权力结构、立法、行政与官僚、司法与刑罚、地方与央地关系、军事、身份与等级、监督与忠诚机制、制度时间线。\n第八章为横向比较，把六国在四个根本问题上的答案并置对照。\n…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "黑柩六国制度比较研究",
+          "href": "entry/hei-jiu-liu-guo-zhi-du-bi-jiao-yan-jiu.html",
+          "snippet": "正文匹配 · …十个共同维度展开：国家元首与最高权力、权力结构、立法、行政与官僚、司法与刑罚、地方与央地关系、军事、身份与等级、监督与忠诚机制、制度时间线。\n第八章为横向比较，把六国在四个根本问题上的答案并置对照。\n…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "高氏政权人物研究",
+          "href": "entry/gao-shi-zheng-quan-ren-wu-yan-jiu.html",
+          "snippet": "正文匹配 · …的问题则是因为北沙政府还不够信任自己的基本盘，也就是从贵族、官僚、资本家到城市白领的『新人』，只有持续推动新人取代旧人地位、推动旧人边缘化，才能巩固北沙政权。」\n饰华宴会（吃人宴会）正是在这一逻辑下被…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "十三圣人群像",
+          "href": "entry/shi-san-sheng-ren-qun-xiang.html",
+          "snippet": "正文匹配 · …张能成功体现在《启示录国教法》上——因为教法需要一个能运转的官僚体系，而只有投诚者会搭这个体系。\n4.成因四：老三人的压制\n第四种成因来自前三圣人的地位本身。他们「几乎没有人敢于弹劾，拥有最稳固的权力…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "希联人道社会主义",
+          "href": "entry/xi-lian-ren-dao-she-hui-zhu-yi.html",
+          "snippet": "正文匹配 · …力的批判，苏式计划经济已经忽视了人的客观能动性，导致了独裁和官僚主义，在当代社会照搬造成的负面影响只会更甚。\n与毛思想： 这是最尖锐的一处。正论派以毛思想维护者自居，提出「首要矛头」——如何看待毛思想…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "自治的代价：日本街如何活下来",
+          "href": "entry/zi-zhi-de-dai-jia-ri-ben-jie-ru-he-huo-xia-lai.html",
+          "snippet": "正文匹配 · …部秩序是以家族为单位、以轮值为节律的：没有常设政府，没有专职官僚，五家把街区事务按周轮换地担起来。\n四、家主会议：日本街怎么作决定\n1.一场会议的全过程\n设定集与花絮留下了「日本街家主秘密会议」的完整…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "教团国神权社会主义",
+          "href": "entry/jiao-tuan-guo-shen-quan-she-hui-zhu-yi.html",
+          "snippet": "正文匹配 · …革，重点放在反腐败和加强中央指导上\n渊 政府决策不民主、技术官僚专制独裁、信息不透明导致的 （据此反对整个决策体制）\n第七圣人 未直接归因 在新一版教经中加入「橘生淮南则为橘，生于淮北则为枳」「揠苗助…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "人鱼小队",
+          "href": "entry/ren-yu-xiao-dui.html",
+          "snippet": "正文匹配 · …二个还多，想不明白的自觉去有机质回收厂门口排队\"——这是一个官僚式的玩笑：算术不通的人，去死。\n再看狠在哪里。 这个笑话之所以成立，是因为一个人可以同时是聋子、哑巴和瞎子。也就是说：这个国家把人按\"缺…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "意识形态总论",
+          "href": "entry/yi-shi-xing-tai-zong-lun.html",
+          "snippet": "正文匹配 · …庞大的军队，对外发动侵略战争扩张版图，对内维持一支强大军队与官僚系统，让资本家与奴隶主用剥削和向外转嫁危机的方式安抚无产阶级；并不排斥用民主制度维持统治，甚至更倾向于威权民粹主义。\n亦记其两面：不主张…",
+          "marks": [
+            "官僚"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "site": "trpg",
+      "term": "顺风车",
+      "status": "共 74 条，显示前 30 条",
+      "hidden": false,
+      "left": 669.8125,
+      "right": 1245.8125,
+      "scroll": 1265,
+      "rows": [
+        {
+          "title": "玩家角色 小智、鸣、joy（joy）、绯多木、顺风车；NPC 路絮、镜缘、川崎罗、阿拉莎、鸣十二",
+          "href": "session/duan-tuan-shu-guan-01.html#f-present",
+          "snippet": "正文匹配 · …）\n五、在场\n玩家角色 小智、鸣、joy（joy）、绯多木、顺风车；NPC 路絮、镜缘、川崎罗、阿拉莎、鸣十二、引导员甲／乙／丙、富贵集团\"狱警\"（安保）、1号（蚀血教教母）、齐藤优子、薇薇安（花边白…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "顺风车",
+          "href": "session/duan-tuan-shu-guan-01.html#f-present",
+          "snippet": "正文匹配 · …）\n五、在场\n玩家角色 小智、鸣、joy（joy）、绯多木、顺风车；NPC 路絮、镜缘、川崎罗、阿拉莎、鸣十二、引导员甲／乙／丙、富贵集团\"狱警\"（安保）、1号（蚀血教教母）、齐藤优子、薇薇安（花边白…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "四名玩家（小智、鸣、绯多木、joy）与顺风车接受了被迫前往青都的安排，全部入团并各自选定敌对势力",
+          "href": "session/duan-tuan-shu-guan-01.html#f-decisions",
+          "snippet": "正文匹配 · …）\n五、在场\n玩家角色 小智、鸣、joy（joy）、绯多木、顺风车；NPC 路絮、镜缘、川崎罗、阿拉莎、鸣十二、引导员甲／乙／丙、富贵集团\"狱警\"（安保）、1号（蚀血教教母）、齐藤优子、薇薇安（花边白…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "身份分配：小智、鸣、绯多木选职员，joy 选黑客，顺风车选线人（\"管家待定\"）。",
+          "href": "session/duan-tuan-shu-guan-01.html#f-decisions",
+          "snippet": "正文匹配 · …）\n五、在场\n玩家角色 小智、鸣、joy（joy）、绯多木、顺风车；NPC 路絮、镜缘、川崎罗、阿拉莎、鸣十二、引导员甲／乙／丙、富贵集团\"狱警\"（安保）、1号（蚀血教教母）、齐藤优子、薇薇安（花边白…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "顺风车在富贵集团外\"游荡侦查\"，触发安保暗骰并遭大成功直接抓捕——以被擒代替了追捕／战斗轮。",
+          "href": "session/duan-tuan-shu-guan-01.html#f-decisions",
+          "snippet": "正文匹配 · …）\n五、在场\n玩家角色 小智、鸣、joy（joy）、绯多木、顺风车；NPC 路絮、镜缘、川崎罗、阿拉莎、鸣十二、引导员甲／乙／丙、富贵集团\"狱警\"（安保）、1号（蚀血教教母）、齐藤优子、薇薇安（花边白…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "顺风车采纳1号的方案，一拳打爆通风口与管道，并在少女折返狱警时答应\"接下来的事都是你干的\"、承诺",
+          "href": "session/duan-tuan-shu-guan-01.html#f-decisions",
+          "snippet": "正文匹配 · …）\n五、在场\n玩家角色 小智、鸣、joy（joy）、绯多木、顺风车；NPC 路絮、镜缘、川崎罗、阿拉莎、鸣十二、引导员甲／乙／丙、富贵集团\"狱警\"（安保）、1号（蚀血教教母）、齐藤优子、薇薇安（花边白…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "顺风车接受1号的\"亲吻\"赐血，成为血族（血名莫·斯卡雷特），放弃人类身份。",
+          "href": "session/duan-tuan-shu-guan-01.html#f-decisions",
+          "snippet": "正文匹配 · …）\n五、在场\n玩家角色 小智、鸣、joy（joy）、绯多木、顺风车；NPC 路絮、镜缘、川崎罗、阿拉莎、鸣十二、引导员甲／乙／丙、富贵集团\"狱警\"（安保）、1号（蚀血教教母）、齐藤优子、薇薇安（花边白…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "玩家角色 joy、鸣、小智、绯多木、顺风车；NPC 齐藤优子、1号（蚀血教母）、薇薇安、引导员乙",
+          "href": "session/duan-tuan-shu-guan-02.html#f-present",
+          "snippet": "正文匹配 · …社会保障中心\n五、在场\n玩家角色 joy、鸣、小智、绯多木、顺风车；NPC 齐藤优子、1号（蚀血教母）、薇薇安、引导员乙／丙、阿拉莎、R（机密委顾问）、面试官、李副总监、宋总监、小雯、大天、小张（文印…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "顺风车",
+          "href": "session/duan-tuan-shu-guan-02.html#f-present",
+          "snippet": "正文匹配 · …社会保障中心\n五、在场\n玩家角色 joy、鸣、小智、绯多木、顺风车；NPC 齐藤优子、1号（蚀血教母）、薇薇安、引导员乙／丙、阿拉莎、R（机密委顾问）、面试官、李副总监、宋总监、小雯、大天、小张（文印…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "顺风车依1号指示咬死囚犯甲（帝国号角线人）并吸血，进一步绑定蚀血教路线。",
+          "href": "session/duan-tuan-shu-guan-02.html#f-decisions",
+          "snippet": "正文匹配 · …社会保障中心\n五、在场\n玩家角色 joy、鸣、小智、绯多木、顺风车；NPC 齐藤优子、1号（蚀血教母）、薇薇安、引导员乙／丙、阿拉莎、R（机密委顾问）、面试官、李副总监、宋总监、小雯、大天、小张（文印…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "顺风车接受1号的膝枕与身世交底，并以\"拉勾\"约定\"不逼杀人\"。",
+          "href": "session/duan-tuan-shu-guan-02.html#f-decisions",
+          "snippet": "正文匹配 · …社会保障中心\n五、在场\n玩家角色 joy、鸣、小智、绯多木、顺风车；NPC 齐藤优子、1号（蚀血教母）、薇薇安、引导员乙／丙、阿拉莎、R（机密委顾问）、面试官、李副总监、宋总监、小雯、大天、小张（文印…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "玩家角色 余烬（前半主导）、joy、鸣、小智、绯多木、顺风车；NPC 唐晖、高冒（电话）、徐胜利",
+          "href": "session/duan-tuan-shu-guan-03.html#f-present",
+          "snippet": "正文匹配 · …在场\n玩家角色 余烬（前半主导）、joy、鸣、小智、绯多木、顺风车；NPC 唐晖、高冒（电话）、徐胜利、北沙政府矿物资源部代表、帝国租界经济局代表、光胜帝国情报组、光胜特务处与内卫、帝国间谍、鸣十三、…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "顺风车",
+          "href": "session/duan-tuan-shu-guan-03.html#f-present",
+          "snippet": "正文匹配 · …在场\n玩家角色 余烬（前半主导）、joy、鸣、小智、绯多木、顺风车；NPC 唐晖、高冒（电话）、徐胜利、北沙政府矿物资源部代表、帝国租界经济局代表、光胜帝国情报组、光胜特务处与内卫、帝国间谍、鸣十三、…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "玩家角色 顺风车、余烬、joy（joy，扮演 sad／大聪明）、绯多木、小智、鸣（鸣十三）、骰子",
+          "href": "session/duan-tuan-shu-guan-04.html#f-present",
+          "snippet": "正文匹配 · …食堂、B1F 北侧通风管道、富贵堂超市\n五、在场\n玩家角色 顺风车、余烬、joy（joy，扮演 sad／大聪明）、绯多木、小智、鸣（鸣十三）、骰子机器人相关线索（白夜瞳线与鸣）；NPC 薇薇安、1 号…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "顺风车",
+          "href": "session/duan-tuan-shu-guan-04.html#f-present",
+          "snippet": "正文匹配 · …食堂、B1F 北侧通风管道、富贵堂超市\n五、在场\n玩家角色 顺风车、余烬、joy（joy，扮演 sad／大聪明）、绯多木、小智、鸣（鸣十三）、骰子机器人相关线索（白夜瞳线与鸣）；NPC 薇薇安、1 号…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第5场",
+          "href": "session/duan-tuan-shu-guan-05.html",
+          "snippet": "正文匹配 · … 人事部、9F 宿舍区、2F 宣传部、26F 男厕、B5F（顺风车房间、1 号房间、电梯井／缆绳）、应急电梯内部、富贵园区天台／40F 雅阁与藏珍／书房\n五、在场\n玩家角色 余烬、顺风车、joy（sa…",
+          "marks": [
+            "顺风车",
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第4场",
+          "href": "session/duan-tuan-shu-guan-04.html",
+          "snippet": "正文匹配 · …食堂、B1F 北侧通风管道、富贵堂超市\n五、在场\n玩家角色 顺风车、余烬、joy（joy，扮演 sad／大聪明）、绯多木、小智、鸣（鸣十三）、骰子机器人相关线索（白夜瞳线与鸣）；NPC 薇薇安、1 号…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第8场",
+          "href": "session/duan-tuan-shu-guan-08.html",
+          "snippet": "正文匹配 · …」酒吧；富贵汽车厂区；光胜工人学校线上\n五、在场\n玩家角色 顺风车（顺风车）、小智（小智）、余烬（余烬）、joy／sad（joy，本场后段与左刃一行会合）、鸣（本场未赶上，KP 记「鸣没赶上，还在工厂…",
+          "marks": [
+            "顺风车",
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第2场",
+          "href": "session/duan-tuan-shu-guan-02.html",
+          "snippet": "正文匹配 · …社会保障中心\n五、在场\n玩家角色 joy、鸣、小智、绯多木、顺风车；NPC 齐藤优子、1号（蚀血教母）、薇薇安、引导员乙／丙、阿拉莎、R（机密委顾问）、面试官、李副总监、宋总监、小雯、大天、小张（文印…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第1场",
+          "href": "session/duan-tuan-shu-guan-01.html",
+          "snippet": "正文匹配 · …）\n五、在场\n玩家角色 小智、鸣、joy（joy）、绯多木、顺风车；NPC 路絮、镜缘、川崎罗、阿拉莎、鸣十二、引导员甲／乙／丙、富贵集团\"狱警\"（安保）、1号（蚀血教教母）、齐藤优子、薇薇安（花边白…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第9场",
+          "href": "session/duan-tuan-shu-guan-09.html",
+          "snippet": "正文匹配 · …6F 左刃办公室；光胜工人学校（线上）\n五、在场\n玩家角色 顺风车（顺风车）、鸣（鸣；后段其份额由 KP 托管为鸣十三）、余烬（余烬）、小智（小智）、joy／sad（joy）｜NPC 小潘（潘月行）、…",
+          "marks": [
+            "顺风车",
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第6场",
+          "href": "session/duan-tuan-shu-guan-06.html",
+          "snippet": "正文匹配 · …》游戏内的富贵大厦十日\n五、在场\n玩家角色 余烬、小智、鸣、顺风车；NPC 唐晖、镜缘（中分山）、高冒、高领、苍鬼、云飞、左刃、齐藤（仅被提及）、查莉（游戏制作人，未直接出场）、小潘、志哥、武装特种部…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第3场",
+          "href": "session/duan-tuan-shu-guan-03.html",
+          "snippet": "正文匹配 · …在场\n玩家角色 余烬（前半主导）、joy、鸣、小智、绯多木、顺风车；NPC 唐晖、高冒（电话）、徐胜利、北沙政府矿物资源部代表、帝国租界经济局代表、光胜帝国情报组、光胜特务处与内卫、帝国间谍、鸣十三、…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第7场",
+          "href": "session/duan-tuan-shu-guan-07.html",
+          "snippet": "正文匹配 · …玩家角色 绯多木（绯多木）、joy／花名 sad（joy）、顺风车（顺风车）、小智（小智）、鸣（鸣）、余烬（余烬，本场后半「余烬休息」，其份额以托管操作鸣十三的形式继续）｜NPC 齐藤（富贵集团副总经…",
+          "marks": [
+            "顺风车",
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第11场",
+          "href": "session/duan-tuan-shu-guan-11.html",
+          "snippet": "正文匹配 · …语劝入决斗并获变身器）、joy（随鸣到场，被鸣偷吃爆米花）、顺风车（在 10 楼遇地震、其后到高架桥、成为富贵特勤）、小智（随左刃开车到场，目击薇薇安一幕）、余烬（收到鸣十三信息）、左刃（与小智同行）…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第10场",
+          "href": "session/duan-tuan-shu-guan-10.html",
+          "snippet": "正文匹配 · …裁」身份发言）。玩家账号中 空调 为全系列唯一 KP 账号，顺风车（旁白记其在 10 楼）、余烬、小智 本场无独立台词。\n六、剧情摘要\n（一）复兴党党部两份会议记录：自杀事件与南青都工厂案\n本场以两段…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "短团·竖棺 · 团志",
+          "href": "season/duan-tuan-shu-guan.html",
+          "snippet": "正文匹配 · …层号） 北沙海关送别后众人受希联机密委之托潜入富贵集团，线人顺风车被安保擒入牢房，被蚀血教教母 1 号赐血变成血族「莫·斯卡雷特」。 记录\n第 2 场 2026-08-22 18:59 ~ 2026-…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "第一季·星灯之谜 第2场",
+          "href": "session/di-yi-ji-xing-deng-zhi-mi-02.html",
+          "snippet": "正文匹配 · …案\n第二天上午十点后，队长安排先赴贫民窟，云己则搭治安团长的顺风车去公园「因为那边出事了」。下车时贫民的手纷纷抓住队长的脚乞讨；虾饺脱下裤子「（不可说）起来」，部分贫民宁愿被尿泡着也不走，哈斯塔露脸做…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "幕间季二·狂飙 · 第 4 场",
+          "href": "raw/mu-jian-ji-er-kuang-biao/04.html",
+          "snippet": "正文匹配 · …器商的发家致富，以及一些科技公司的发展，都可以说是搭上了这股顺风车，而武术也是这样的，他与前两者不同的地方在于，是人自身的力量，类似于一种底牌，最后，在座各位都是大佬级别的人物，谁不希望自己身边有几个…",
+          "marks": [
+            "顺风车"
+          ]
+        },
+        {
+          "title": "第一季·星灯之谜 · 季志",
+          "href": "season/di-yi-ji-xing-deng-zhi-mi.html",
+          "snippet": "正文匹配 · …）\n第二天上午十点后，队长安排先赴贫民窟，云己则搭治安团长的顺风车去公园「因为那边出事了」。下车时贫民的手纷纷抓住队长的脚乞讨；虾饺脱下裤子「（不可说）起来」，部分贫民宁愿被尿泡着也不走，哈斯塔露脸做…",
+          "marks": [
+            "顺风车"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "site": "trpg",
+      "term": "六根",
+      "status": "共 12 条",
+      "hidden": false,
+      "left": 669.8125,
+      "right": 1245.8125,
+      "scroll": 1265,
+      "rows": [
+        {
+          "title": "第七季·太阳照常升起 · 第 26 场",
+          "href": "raw/di-qi-ji-tai-yang-zhao-chang-sheng-qi/26.html",
+          "snippet": "正文匹配 · …上去帮我搭个话，打听打听”\n泡泡：“不去，色即是空空即是色，六根清净阿弥陀佛。”\n【图片】\n正当交往是吧\n泡泡：“在建设社会主义的道路上怎么能沉迷于奶头乐！”\n千分：“emmmm,那我们就打听不到东西…",
+          "marks": [
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·食龙则肥 · 第 4 场",
+          "href": "raw/duan-tuan-shi-long-ze-fei/04.html",
+          "snippet": "正文匹配 · …人间太岁神啊”\n【图片】\n场外鸣：我现在看到这个就想起 余烬六根 然后就想笑\n↪ 回复 空调（08-07 23:50）：（相当于酒中仙）\n由于愧疚和保护欲 镜缘对小智好感+1（高值递减）\n近期积累好感…",
+          "marks": [
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·食龙则肥 · 第 6 场",
+          "href": "raw/duan-tuan-shi-long-ze-fei/06.html",
+          "snippet": "正文匹配 · …我不行了\n空调：规律作息这一块\n鸣：《黑神话：余烬》里的余烬六根\n【图片】\n鸣：那天晚上我真笑死了，我和小智的技能是六根器其中两个。我真的，这个我记到现在依旧想笑\n【图片】\n场外寂风：哦确实复活了（\n…",
+          "marks": [
+            "六根",
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·竖棺 · 第 1 场",
+          "href": "raw/duan-tuan-shu-guan/01.html",
+          "snippet": "正文匹配 · …外生枝了\n场外joy：老玩家正常\n场外joy：你还不知道余烬六根呢\n场外joy：可以去看看玩家档案\njoy调查结果2\n齐藤专属楼？的更多回复\n路过的好人：乐了，真以为我不敢开你是吧。但你说得对，咱们活…",
+          "marks": [
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·竖棺 · 第 2 场",
+          "href": "raw/duan-tuan-shu-guan/02.html",
+          "snippet": "正文匹配 · …人\n检定心理学 → 失败（61/50）\n场外joy：赞美余烬六根\n小智：＃偷摸吃了一个酒心巧克力，发现自己好像明白齐藤在想什么了\n1号：“（摊手）齐藤小姐可是我们这次前来的目的。你嘛，你是惊喜哦。不要…",
+          "marks": [
+            "六根"
+          ]
+        },
+        {
+          "title": "第七季·太阳照常升起 · 第 26 场 原文",
+          "href": "raw/di-qi-ji-tai-yang-zhao-chang-sheng-qi/26-raw.html",
+          "snippet": "正文匹配 · … Atlach Isengard：“不去，色即是空空即是色，六根清净阿弥陀佛。”\n[11-15 23:25] Atlach Isengard：“在建设社会主义的道路上怎么能沉迷于奶头乐！”\n[11-1…",
+          "marks": [
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·西沙 · 第 3 场",
+          "href": "raw/duan-tuan-xi-sha/03.html",
+          "snippet": "正文匹配 · …）：我今天实验也得七点结束\n空调：我突然想吐槽\n空调：余烬的六根分了两根，一根阿赖耶识给鸣，一根酒中仙给你\n↪ 回复 小智（04-29 11:25）：其实我是小余烬你们知道吗\n【图片 ×2】\n魂兮归来…",
+          "marks": [
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·食龙则肥 · 第 4 场 原文",
+          "href": "raw/duan-tuan-shi-long-ze-fei/04-raw.html",
+          "snippet": "正文匹配 · …[08-08 00:01] 鸣：（我现在看到这个就想起 余烬六根 然后就想笑）\n↪ 回复 海燕与雷电（08-07 23:50）：（相当于酒中仙）\n[08-08 00:01] 海燕与雷电：【由于愧疚和保…",
+          "marks": [
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·竖棺 · 第 1 场 原文",
+          "href": "raw/duan-tuan-shu-guan/01-raw.html",
+          "snippet": "正文匹配 · …8-21 23:41] joy-llk形态：（你还不知道余烬六根呢）\n[08-21 23:42] joy-llk形态：（可以去看看玩家档案）\n[08-21 23:42] 海燕与雷电：【joy调查结果2…",
+          "marks": [
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·竖棺 · 第 2 场 原文",
+          "href": "raw/duan-tuan-shu-guan/02-raw.html",
+          "snippet": "正文匹配 · …\n[08-22 21:41] joy-llk形态：（赞美余烬六根）\n[08-22 21:41] 小智：＃偷摸吃了一个酒心巧克力，发现自己好像明白齐藤在想什么了\n[08-22 21:41] 海燕与雷电：…",
+          "marks": [
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·食龙则肥 · 第 6 场 原文",
+          "href": "raw/duan-tuan-shi-long-ze-fei/06-raw.html",
+          "snippet": "正文匹配 · …] 小智：没那么羸弱\n[08-10 11:38] 小智：真分六根了\n[08-10 11:45] 海燕与雷电：目前已知的余烬六根\\n酒中仙：酒性检定通过后，可以与酒中仙交谈，修复一切检定。\\n阿赖耶识的…",
+          "marks": [
+            "六根",
+            "六根"
+          ]
+        },
+        {
+          "title": "短团·西沙 · 第 3 场 原文",
+          "href": "raw/duan-tuan-xi-sha/03-raw.html",
+          "snippet": "正文匹配 · …04-29 12:43] 海燕与雷电：我突然想吐槽\\n余烬的六根分了两根，一根阿赖耶识给鸣，一根酒中仙给你\n↪ 回复 小智（04-29 11:25）：其实我是小余烬你们知道吗\n[04-29 13:01…",
+          "marks": [
+            "六根"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "site": "trpg",
+      "term": "竖棺",
+      "status": "共 16 条",
+      "hidden": false,
+      "left": 669.8125,
+      "right": 1245.8125,
+      "scroll": 1265,
+      "rows": [
+        {
+          "title": "短团·竖棺 第1场",
+          "href": "session/duan-tuan-shu-guan-01.html",
+          "snippet": "正文匹配 · 竖棺 · 第 1 场\n10,103 汉字 · 决策点 7 条 · 骰点 0 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、收场…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第2场",
+          "href": "session/duan-tuan-shu-guan-02.html",
+          "snippet": "正文匹配 · 竖棺 · 第 2 场\n12,335 汉字 · 决策点 7 条 · 骰点 0 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、收场…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第3场",
+          "href": "session/duan-tuan-shu-guan-03.html",
+          "snippet": "正文匹配 · 竖棺 · 第 3 场\n19,316 汉字 · 决策点 10 条 · 骰点 0 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、收…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第4场",
+          "href": "session/duan-tuan-shu-guan-04.html",
+          "snippet": "正文匹配 · 竖棺 · 第 4 场\n13,973 汉字 · 决策点 8 条 · 骰点 28 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、收…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第5场",
+          "href": "session/duan-tuan-shu-guan-05.html",
+          "snippet": "正文匹配 · 竖棺 · 第 5 场\n19,339 汉字 · 决策点 14 条 · 骰点 38 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第6场",
+          "href": "session/duan-tuan-shu-guan-06.html",
+          "snippet": "正文匹配 · 竖棺 · 第 6 场\n16,134 汉字 · 决策点 14 条 · 骰点 23 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第7场",
+          "href": "session/duan-tuan-shu-guan-07.html",
+          "snippet": "正文匹配 · 竖棺 · 第 7 场\n15,140 汉字 · 决策点 12 条 · 骰点 0 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、收…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第8场",
+          "href": "session/duan-tuan-shu-guan-08.html",
+          "snippet": "正文匹配 · 竖棺 · 第 8 场\n14,409 汉字 · 决策点 12 条 · 骰点 0 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、收…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第9场",
+          "href": "session/duan-tuan-shu-guan-09.html",
+          "snippet": "正文匹配 · 竖棺 · 第 9 场\n15,891 汉字 · 决策点 15 条 · 骰点 0 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、收…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第10场",
+          "href": "session/duan-tuan-shu-guan-10.html",
+          "snippet": "正文匹配 · 竖棺 · 第 10 场\n16,945 汉字 · 决策点 17 条 · 骰点 0 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 第11场",
+          "href": "session/duan-tuan-shu-guan-11.html",
+          "snippet": "正文匹配 · 竖棺 · 第 11 场\n24,283 汉字 · 决策点 20 条 · 骰点 0 条\n· 本季完整度：11 场场次卡齐全，每场均有现实时间与出处依据行、在场名单、剧情摘要、关键决策点、骰点、伤亡／退场、…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·竖棺 · 团志",
+          "href": "season/duan-tuan-shu-guan.html",
+          "snippet": "正文匹配 · 竖棺 团志\n11 场 · 177,868 汉字 ·\n本页 42,623 字符\n骰点（原始记录复核）\n原始记录里本季共 298 条检定；其中 298 条带机器人原文的成败、298 条带目标值。判成败的依…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "季志总览",
+          "href": "season/index.html",
+          "snippet": "正文匹配 · …2 条 · 骰点 438 条（旧稿曾漏收）\n目录 →\n完整\n竖棺\n2026-08-21 20:06 ~ 2026-09-01 03:45，横跨 2026-08\n潜入富贵集团查跳楼案：甲虫收容失效、B5…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·西沙 第10场",
+          "href": "session/duan-tuan-xi-sha-10.html",
+          "snippet": "正文匹配 · … 条。CSV 与卡片不改（事件真实发生）。\n跨团回音\n短团·竖棺/06.view.md:601 余烬【场外】「我在我的短团勇者小队与炮灰小队里有写，余烬把西沙漠的反人类实验都炸平了，算不算正史内容」、…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "跑团记录",
+          "href": "raw/index.html",
+          "snippet": "正文匹配 · …26-08-19 23:38646 字 · 23 条\n短团·竖棺\n11 场 · 366,650 字季志 →\n第 1 场3 节2026-08-21 20:06 ~ 2026-08-22 02:2327,…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "短团·西沙 · 团志",
+          "href": "season/duan-tuan-xi-sha.html",
+          "snippet": "正文匹配 · …时间 2026-04-26～05-05，位于九下之后、食龙与竖棺之前（短团倒数第三本）。结局被后续两团当既定事实使用：竖棺第 6 场余烬【场外】「余烬把西沙漠的反人类实验都炸平了，算不算正史内容」、「…",
+          "marks": [
+            "竖棺",
+            "竖棺"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "site": "huaxu",
+      "term": "竖棺",
+      "status": "共 2 条",
+      "hidden": false,
+      "left": 669.8125,
+      "right": 1245.8125,
+      "scroll": 1265,
+      "rows": [
+        {
+          "title": "特别内容：竖棺团后的结算",
+          "href": "entry/hx-259-te-bie-nei-rong-shu-guan-tuan-hou-de.html",
+          "snippet": "正文匹配 · …\n——\n尽管“齐藤”依旧统治着富贵集团，但“R”依然给参与“竖棺”行动的玩家们发来了邮件。\n#小智、鸣、绯多木、joy收到了以下邮件。\nR：感谢各位对希联机密委的支持。本次行动的危险程度超出了我们的预…",
+          "marks": [
+            "竖棺"
+          ]
+        },
+        {
+          "title": "花絮：新希联机密国民会议",
+          "href": "entry/hx-253-hua-xu-xin-xi-lian-ji-mi-guo-min-hui-yi.html",
+          "snippet": "正文匹配 · 战后5年4月初，“竖棺”的一个月前。青都市政府群，国民公园地下，国民大会堂——旁边的机密国民会议厅。\n新希联的各个政府建筑，都围绕着最中心的国民公园。国民公园向所有希联居民开放，是希联境内各个公益组织…",
+          "marks": [
+            "竖棺"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "site": "lore",
+      "term": "细胞",
+      "status": "共 2 条",
+      "hidden": false,
+      "left": 669.8125,
+      "right": 1245.8125,
+      "scroll": 1265,
+      "rows": [
+        {
+          "title": "觉醒之脑",
+          "href": "entry/jue-xing-zhi-nao.html",
+          "snippet": "正文匹配 · …主，也非集体决策：觉醒者们既是觉醒之脑的意识，也是觉醒之脑的细胞。它是原知“觉醒哲学”最伟大的产物，但在“冲破障壁”结局中反过来否定了原知起初的思想。\n一、构思。原知对于“完人文明”的政治上层建筑有自…",
+          "marks": [
+            "细胞"
+          ]
+        },
+        {
+          "title": "原知·斯卡雷特",
+          "href": "entry/yuan-zhi-si-ka-lei-te-2.html",
+          "snippet": "正文匹配 · …和集体决策——“觉醒者”们既是觉醒之脑的意识，也是觉醒之脑的细胞，觉醒之脑以觉醒者们为身体，以觉醒者的思考为大脑，自己拥有了意识；各自独立的“觉醒者”意识和作为一个整体的觉醒之脑意识同时存在，他们通过…",
+          "marks": [
+            "细胞"
+          ]
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "site": "report",
+      "term": "官僚",
+      "status": "共 12 条",
+      "hidden": false,
+      "left": 669.8125,
+      "right": 1245.8125,
+      "scroll": 1265,
+      "rows": [
+        {
+          "title": "四、行政与官僚",
+          "href": "entry/hei-jiu-liu-guo-zhi-du-bi-jiao-yan-jiu.html#%E5%9B%9B-%E8%A1%8C%E6%94%BF%E4%B8%8E%E5%AE%98%E5%83%9A",
+          "snippet": "正文匹配 · …十个共同维度展开：国家元首与最高权力、权力结构、立法、行政与官僚、司法与刑罚、地方与央地关系、军事、身份与等级、监督与忠诚机制、制度时间线。\n第八章为横向比较，把六国在四个根本问题上的答案并置对照。\n…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "四、行政与官僚",
+          "href": "entry/hei-jiu-liu-guo-zhi-du-bi-jiao-yan-jiu.html#%E5%9B%9B-%E8%A1%8C%E6%94%BF%E4%B8%8E%E5%AE%98%E5%83%9A",
+          "snippet": "正文匹配 · …十个共同维度展开：国家元首与最高权力、权力结构、立法、行政与官僚、司法与刑罚、地方与央地关系、军事、身份与等级、监督与忠诚机制、制度时间线。\n第八章为横向比较，把六国在四个根本问题上的答案并置对照。\n…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "四、行政与官僚",
+          "href": "entry/hei-jiu-liu-guo-zhi-du-bi-jiao-yan-jiu.html#%E5%9B%9B-%E8%A1%8C%E6%94%BF%E4%B8%8E%E5%AE%98%E5%83%9A",
+          "snippet": "正文匹配 · …十个共同维度展开：国家元首与最高权力、权力结构、立法、行政与官僚、司法与刑罚、地方与央地关系、军事、身份与等级、监督与忠诚机制、制度时间线。\n第八章为横向比较，把六国在四个根本问题上的答案并置对照。\n…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "三、行政与官僚",
+          "href": "entry/hei-jiu-liu-guo-zhi-du-bi-jiao-yan-jiu.html#%E4%B8%89-%E8%A1%8C%E6%94%BF%E4%B8%8E%E5%AE%98%E5%83%9A",
+          "snippet": "正文匹配 · …十个共同维度展开：国家元首与最高权力、权力结构、立法、行政与官僚、司法与刑罚、地方与央地关系、军事、身份与等级、监督与忠诚机制、制度时间线。\n第八章为横向比较，把六国在四个根本问题上的答案并置对照。\n…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "黑柩六国制度比较研究",
+          "href": "entry/hei-jiu-liu-guo-zhi-du-bi-jiao-yan-jiu.html",
+          "snippet": "正文匹配 · …十个共同维度展开：国家元首与最高权力、权力结构、立法、行政与官僚、司法与刑罚、地方与央地关系、军事、身份与等级、监督与忠诚机制、制度时间线。\n第八章为横向比较，把六国在四个根本问题上的答案并置对照。\n…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "高氏政权人物研究",
+          "href": "entry/gao-shi-zheng-quan-ren-wu-yan-jiu.html",
+          "snippet": "正文匹配 · …的问题则是因为北沙政府还不够信任自己的基本盘，也就是从贵族、官僚、资本家到城市白领的『新人』，只有持续推动新人取代旧人地位、推动旧人边缘化，才能巩固北沙政权。」\n饰华宴会（吃人宴会）正是在这一逻辑下被…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "十三圣人群像",
+          "href": "entry/shi-san-sheng-ren-qun-xiang.html",
+          "snippet": "正文匹配 · …张能成功体现在《启示录国教法》上——因为教法需要一个能运转的官僚体系，而只有投诚者会搭这个体系。\n4.成因四：老三人的压制\n第四种成因来自前三圣人的地位本身。他们「几乎没有人敢于弹劾，拥有最稳固的权力…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "希联人道社会主义",
+          "href": "entry/xi-lian-ren-dao-she-hui-zhu-yi.html",
+          "snippet": "正文匹配 · …力的批判，苏式计划经济已经忽视了人的客观能动性，导致了独裁和官僚主义，在当代社会照搬造成的负面影响只会更甚。\n与毛思想： 这是最尖锐的一处。正论派以毛思想维护者自居，提出「首要矛头」——如何看待毛思想…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "自治的代价：日本街如何活下来",
+          "href": "entry/zi-zhi-de-dai-jia-ri-ben-jie-ru-he-huo-xia-lai.html",
+          "snippet": "正文匹配 · …部秩序是以家族为单位、以轮值为节律的：没有常设政府，没有专职官僚，五家把街区事务按周轮换地担起来。\n四、家主会议：日本街怎么作决定\n1.一场会议的全过程\n设定集与花絮留下了「日本街家主秘密会议」的完整…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "教团国神权社会主义",
+          "href": "entry/jiao-tuan-guo-shen-quan-she-hui-zhu-yi.html",
+          "snippet": "正文匹配 · …革，重点放在反腐败和加强中央指导上\n渊 政府决策不民主、技术官僚专制独裁、信息不透明导致的 （据此反对整个决策体制）\n第七圣人 未直接归因 在新一版教经中加入「橘生淮南则为橘，生于淮北则为枳」「揠苗助…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "人鱼小队",
+          "href": "entry/ren-yu-xiao-dui.html",
+          "snippet": "正文匹配 · …二个还多，想不明白的自觉去有机质回收厂门口排队\"——这是一个官僚式的玩笑：算术不通的人，去死。\n再看狠在哪里。 这个笑话之所以成立，是因为一个人可以同时是聋子、哑巴和瞎子。也就是说：这个国家把人按\"缺…",
+          "marks": [
+            "官僚"
+          ]
+        },
+        {
+          "title": "意识形态总论",
+          "href": "entry/yi-shi-xing-tai-zong-lun.html",
+          "snippet": "正文匹配 · …庞大的军队，对外发动侵略战争扩张版图，对内维持一支强大军队与官僚系统，让资本家与奴隶主用剥削和向外转嫁危机的方式安抚无产阶级；并不排斥用民主制度维持统治，甚至更倾向于威权民粹主义。\n亦记其两面：不主张…",
+          "marks": [
+            "官僚"
+          ]
+        }
+      ]
+    }
+  ],
+  "themes": [
+    {
+      "background": "rgb(255, 255, 255)",
+      "color": "rgb(30, 31, 34)"
+    },
+    {
+      "background": "rgb(27, 31, 37)",
+      "color": "rgb(232, 230, 227)"
+    }
+  ],
+  "requests": [
+    "http://127.0.0.1:8765/trpg/index.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/trpg/assets/trpg.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/assets/icon.png",
+    "http://127.0.0.1:8765/trpg/assets/search.json",
+    "http://127.0.0.1:8765/assets/ft/index.json",
+    "http://127.0.0.1:8765/assets/ft/trpg_season.json.gz",
+    "http://127.0.0.1:8765/assets/ft/trpg_session.json.gz",
+    "http://127.0.0.1:8765/assets/ft/trpg_raw.json.gz",
+    "http://127.0.0.1:8765/trpg/session/duan-tuan-shu-guan-01.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/trpg/assets/trpg.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/huaxu/index.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/assets/search.json",
+    "http://127.0.0.1:8765/assets/ft/index.json",
+    "http://127.0.0.1:8765/assets/ft/huaxu_entry.json.gz",
+    "http://127.0.0.1:8765/huaxu/entry/hx-259-te-bie-nei-rong-shu-guan-tuan-hou-de.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/lore/index.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/assets/lore.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/lore/assets/search.json",
+    "http://127.0.0.1:8765/assets/ft/index.json",
+    "http://127.0.0.1:8765/assets/ft/lore_entry.json.gz",
+    "http://127.0.0.1:8765/lore/entry/jue-xing-zhi-nao.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/assets/lore.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/report/index.html",
+    "http://127.0.0.1:8765/report/assets/style.css",
+    "http://127.0.0.1:8765/report/assets/report.css",
+    "http://127.0.0.1:8765/report/assets/app.js",
+    "http://127.0.0.1:8765/report/assets/icon.png",
+    "http://127.0.0.1:8765/report/assets/search.json",
+    "http://127.0.0.1:8765/assets/ft/index.json",
+    "http://127.0.0.1:8765/assets/ft/report_entry.json.gz",
+    "http://127.0.0.1:8765/report/entry/hei-jiu-liu-guo-zhi-du-bi-jiao-yan-jiu.html",
+    "http://127.0.0.1:8765/report/assets/style.css",
+    "http://127.0.0.1:8765/report/assets/report.css",
+    "http://127.0.0.1:8765/report/assets/app.js",
+    "http://127.0.0.1:8765/trpg/index.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/trpg/assets/trpg.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/trpg/assets/search.json",
+    "http://127.0.0.1:8765/assets/ft/index.json",
+    "http://127.0.0.1:8765/assets/ft/trpg_season.json.gz",
+    "http://127.0.0.1:8765/assets/ft/trpg_session.json.gz",
+    "http://127.0.0.1:8765/assets/ft/trpg_raw.json.gz",
+    "http://127.0.0.1:8765/trpg/session/duan-tuan-shu-guan-01.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/trpg/assets/trpg.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/huaxu/index.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/assets/search.json",
+    "http://127.0.0.1:8765/assets/ft/index.json",
+    "http://127.0.0.1:8765/assets/ft/huaxu_entry.json.gz",
+    "http://127.0.0.1:8765/huaxu/entry/hx-259-te-bie-nei-rong-shu-guan-tuan-hou-de.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/lore/index.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/assets/lore.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/lore/assets/search.json",
+    "http://127.0.0.1:8765/assets/ft/index.json",
+    "http://127.0.0.1:8765/assets/ft/lore_entry.json.gz",
+    "http://127.0.0.1:8765/lore/entry/jue-xing-zhi-nao.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/assets/lore.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/report/index.html",
+    "http://127.0.0.1:8765/report/assets/style.css",
+    "http://127.0.0.1:8765/report/assets/report.css",
+    "http://127.0.0.1:8765/report/assets/app.js",
+    "http://127.0.0.1:8765/report/assets/search.json",
+    "http://127.0.0.1:8765/assets/ft/index.json",
+    "http://127.0.0.1:8765/assets/ft/report_entry.json.gz",
+    "http://127.0.0.1:8765/report/entry/hei-jiu-liu-guo-zhi-du-bi-jiao-yan-jiu.html",
+    "http://127.0.0.1:8765/report/assets/style.css",
+    "http://127.0.0.1:8765/report/assets/report.css",
+    "http://127.0.0.1:8765/report/assets/app.js",
+    "http://127.0.0.1:8765/trpg/session/di-yi-ji-xing-deng-zhi-mi-02.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/trpg/assets/trpg.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/trpg/assets/search.json",
+    "http://127.0.0.1:8765/assets/ft/index.json",
+    "http://127.0.0.1:8765/assets/ft/trpg_season.json.gz",
+    "http://127.0.0.1:8765/assets/ft/trpg_session.json.gz",
+    "http://127.0.0.1:8765/assets/ft/trpg_raw.json.gz",
+    "http://127.0.0.1:8765/huaxu/index.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/assets/ft/index.json",
+    "http://127.0.0.1:8765/assets/ft/huaxu_entry.json.gz",
+    "http://127.0.0.1:8765/huaxu/index.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/assets/search.json",
+    "http://127.0.0.1:8765/assets/ft/index.json",
+    "http://127.0.0.1:8765/trpg/index.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/trpg/assets/trpg.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/trpg/assets/search.json",
+    "http://127.0.0.1:8765/assets/ft/index.json",
+    "http://127.0.0.1:8765/assets/ft/trpg_season.json.gz",
+    "http://127.0.0.1:8765/assets/ft/trpg_session.json.gz",
+    "http://127.0.0.1:8765/assets/ft/trpg_raw.json.gz",
+    "http://127.0.0.1:8765/assets/ft/index.json",
+    "http://127.0.0.1:8765/assets/ft/trpg_season.json.gz",
+    "http://127.0.0.1:8765/assets/ft/trpg_session.json.gz",
+    "http://127.0.0.1:8765/assets/ft/trpg_raw.json.gz",
+    "http://127.0.0.1:8765/trpg/index.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/trpg/assets/trpg.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/trpg/assets/search.json",
+    "http://127.0.0.1:8765/trpg/index.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/trpg/assets/trpg.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/trpg/assets/search.json",
+    "http://127.0.0.1:8765/assets/ft/index.json",
+    "http://127.0.0.1:8765/assets/ft/trpg_season.json.gz",
+    "http://127.0.0.1:8765/assets/ft/trpg_session.json.gz",
+    "http://127.0.0.1:8765/assets/ft/trpg_raw.json.gz",
+    "http://127.0.0.1:8765/trpg/index.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/trpg/assets/trpg.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/trpg/assets/search.json",
+    "http://127.0.0.1:8765/assets/ft/index.json",
+    "http://127.0.0.1:8765/assets/ft/trpg_season.json.gz",
+    "http://127.0.0.1:8765/assets/ft/trpg_session.json.gz",
+    "http://127.0.0.1:8765/assets/ft/trpg_raw.json.gz",
+    "http://127.0.0.1:8765/trpg/index.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/trpg/assets/trpg.css",
+    "http://127.0.0.1:8765/assets/app.js",
+    "http://127.0.0.1:8765/trpg/assets/search.json",
+    "http://127.0.0.1:8765/assets/ft/index.json",
+    "http://127.0.0.1:8765/assets/ft/trpg_season.json.gz",
+    "http://127.0.0.1:8765/assets/ft/trpg_session.json.gz",
+    "http://127.0.0.1:8765/assets/ft/trpg_raw.json.gz",
+    "http://127.0.0.1:8765/trpg/session/di-yi-ji-xing-deng-zhi-mi-02.html",
+    "http://127.0.0.1:8765/assets/style.css",
+    "http://127.0.0.1:8765/trpg/assets/trpg.css"
+  ],
+  "exceptions": [],
+  "expectedNetworkErrors": []
+}
