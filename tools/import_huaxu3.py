@@ -28,6 +28,7 @@ SHIFT = 0 if "--shift0" in sys.argv else 1
 DRY = "--dry" in sys.argv
 
 NAME_RE = re.compile(r"^(?P<kind>[^：:]+)[：:](?P<name>.+)-(?P<no>\d{3})-(?P<date>\d{8})$")
+NAME_RE_DASH = re.compile(r"^(?P<kind>[^\-]+)-(?P<name>.+)-(?P<no>\d{3})-(?P<date>\d{8})$")
 
 
 def slug_file(t):
@@ -36,7 +37,7 @@ def slug_file(t):
 
 def parse(path):
     base = os.path.splitext(os.path.basename(path))[0]
-    m = NAME_RE.match(base)
+    m = NAME_RE.match(base) or NAME_RE_DASH.match(base)
     if not m:
         raise SystemExit("文件名不符格式：%s" % base)
     raw = io.open(path, encoding="utf-8-sig").read().replace("\r\n", "\n")

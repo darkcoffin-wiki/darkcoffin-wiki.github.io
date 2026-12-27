@@ -1,5 +1,5 @@
 {
- "entry_count": 263,
+ "entry_count": 269,
  "entries": [
   {
    "id": "hx-001",
@@ -3421,6 +3421,84 @@
    "date_level": "A",
    "date_note": "日期取自作者文件名中的发布日期（未到时分）",
    "source_hash": "4a54e64eeda16591"
+  },
+  {
+   "id": "hx-264",
+   "title": "花絮：光胜和日本街不得不说的",
+   "kind": "花絮",
+   "collection": "未收录补录",
+   "origin": "群聊",
+   "file": "hx-264-光胜和日本街不得不说的.md",
+   "chars": 3850,
+   "date": "2026-12-24 00:00:00",
+   "date_level": "A",
+   "date_note": "日期取自作者文件名中的发布日期（未到时分）",
+   "source_hash": "1d581a2888940e7d"
+  },
+  {
+   "id": "hx-265",
+   "title": "楔子：一切为了进化",
+   "kind": "楔子",
+   "collection": "未收录补录",
+   "origin": "群聊",
+   "file": "hx-265-一切为了进化.md",
+   "chars": 4448,
+   "date": "2026-12-24 00:00:00",
+   "date_level": "A",
+   "date_note": "日期取自作者文件名中的发布日期（未到时分）",
+   "source_hash": "867281dc5873d7e6"
+  },
+  {
+   "id": "hx-266",
+   "title": "特别内容：少小离家老大回",
+   "kind": "特别内容",
+   "collection": "未收录补录",
+   "origin": "群聊",
+   "file": "hx-266-少小离家老大回.md",
+   "chars": 366,
+   "date": "2026-12-24 00:00:00",
+   "date_level": "A",
+   "date_note": "日期取自作者文件名中的发布日期（未到时分）",
+   "source_hash": "69d5280172c9a209"
+  },
+  {
+   "id": "hx-267",
+   "title": "特别内容：林氏家书",
+   "kind": "特别内容",
+   "collection": "未收录补录",
+   "origin": "群聊",
+   "file": "hx-267-林氏家书.md",
+   "chars": 514,
+   "date": "2026-12-24 00:00:00",
+   "date_level": "A",
+   "date_note": "日期取自作者文件名中的发布日期（未到时分）",
+   "source_hash": "9d91f9bfd3204c1b"
+  },
+  {
+   "id": "hx-268",
+   "title": "花絮：中分山助民行动",
+   "kind": "花絮",
+   "collection": "未收录补录",
+   "origin": "群聊",
+   "file": "hx-268-中分山助民行动.md",
+   "chars": 8353,
+   "date": "2026-12-26 00:00:00",
+   "date_level": "A",
+   "date_note": "日期取自作者文件名中的发布日期（未到时分）",
+   "source_hash": "96efe9798b417dcc"
+  },
+  {
+   "id": "hx-269",
+   "title": "花絮：漫长的一夜过后",
+   "kind": "花絮",
+   "collection": "未收录补录",
+   "origin": "群聊",
+   "file": "hx-269-漫长的一夜过后.md",
+   "chars": 4364,
+   "date": "2026-12-26 00:00:00",
+   "date_level": "A",
+   "date_note": "日期取自作者文件名中的发布日期（未到时分）",
+   "source_hash": "0be4baac5c183884"
   }
  ]
 }
