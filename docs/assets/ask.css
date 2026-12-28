@@ -80,6 +80,13 @@
 }
 .heijiu-ui .ha-hit-t{font-weight:600; font-size:.96rem; line-height:1.45}
 .heijiu-ui .ha-hit-m{margin:.18rem 0 0; font-size:.8rem; color:var(--ha-muted)}
+.heijiu-ui .ha-hit-s{
+  margin:.3rem 0 0; font-size:.86rem; line-height:1.55;
+  color:var(--ha-muted); white-space:normal; word-break:break-word;
+}
+.heijiu-ui .ha-hit-s mark{
+  background:var(--ha-accent); color:#fff; border-radius:2px; padding:0 1px;
+}
 .heijiu-ui .ha-tag{
   display:inline-block; margin:0 .25rem .15rem 0; padding:0 .4rem;
   font-size:.75rem; border-radius:99px;

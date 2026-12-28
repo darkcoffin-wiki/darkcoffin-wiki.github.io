@@ -36,7 +36,7 @@ const cases = [
   {q:'希联的意识形态是什么', facts:['人道社会主义'], model:'deepseek-flash'},
   {q:'0号杜丁是谁',facts:['克隆人','蚀血教'], model:'deepseek-chat'},
   {q:'季志原文里关于独立自主的段落',facts:['高冒','独立自主'],model:'deepseek-reasoner',middle:true},
-  {q:'都有哪些国家组织',facts:['希望联邦','进化者同盟'],enumer:true},
+  {q:'都有哪些国家组织',facts:['希望联邦','进盟'],enumer:true},
   {q:'希联和进盟的区别',facts:['希望联邦','进化者同盟']},
   {q:'跑团原始记录里的六根清净台词',facts:['六根清净阿弥陀佛'],raw:true},
   {q:'ZXQ987654321星系量子饼干税率',facts:[],empty:true},

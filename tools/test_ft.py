@@ -30,7 +30,10 @@ def main():
         assert (ft.OUT / shard['file']).stat().st_size == shard['bytes']
         assert hashlib.sha256((ft.OUT / shard['file']).read_bytes()).hexdigest() == shard['sha256']
         documents[shard['file']] = rows
-        assert len(rows) == len(list((ft.DOCS / shard['site'] / shard['group']).rglob('*.html')))
+        expected = [p for p in (ft.DOCS / shard['site'] / shard['group']).rglob('*.html')
+                    if not (shard['site'] == 'trpg' and shard['group'] == 'raw' and p.name.endswith('-raw.html'))]
+        assert len(rows) == len(expected)
+        assert not any(row['path'].endswith('-raw.html') for row in rows), 'raw verbatim pages leaked into index'
         assert all((ft.DOCS / row['site'] / row['path']).is_file() for row in rows)
         assert all(row['path'].startswith(shard['group'] + '/') for row in rows)
         for row in rows:

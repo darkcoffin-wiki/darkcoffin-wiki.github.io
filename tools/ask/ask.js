@@ -241,6 +241,55 @@
       .replace(/"/g, "&quot;");
   }
 
+  // 去空白/标点后的文本 + 回到原文的索引映射（用于跨标点定位关键词）。
+  function compactMap(text) {
+    var out = "", map = [], re = /[\u3000\s（）()「」『』【】《》〈〉·・,，、。.;；:：!！?？"'“”‘’\-—–_/\\|~～*]/;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i].toLowerCase();
+      if (re.test(c)) continue;
+      out += c; map.push(i);
+    }
+    return { text: out, map: map };
+  }
+
+  // 取关键词周围的一段正文做上下文摘要（与站点搜索的 .q-snippet 一致），
+  // 命中词用 <mark> 高亮；起点围绕首个命中词，标出它在正文里的位置。
+  function snippet(text, terms) {
+    text = String(text || "");
+    if (!text) return "";
+    var lower = text.toLowerCase(), variants = [];
+    (terms || []).forEach(function (t) {
+      [t].concat(ALIAS[t] || []).forEach(function (v) {
+        if (v && variants.indexOf(v) < 0) variants.push(v);
+      });
+    });
+    if (!variants.length) return "";
+    var positions = [];
+    variants.forEach(function (v) {
+      var at = lower.indexOf(v);
+      if (at >= 0) positions.push(at);
+    });
+    if (!positions.length) {
+      var nm = compactMap(text);
+      variants.forEach(function (v) {
+        var at = nm.text.indexOf(v);
+        if (at >= 0) positions.push(nm.map[at]);
+      });
+    }
+    var start = positions.length ? Math.max(0, Math.min.apply(null, positions) - 30) : 0;
+    var end = Math.min(text.length, start + 110), out = start ? "…" : "", i = start;
+    while (i < end) {
+      var best = "";
+      for (var k = 0; k < variants.length; k++) {
+        var v = variants[k];
+        if (v.length > best.length && lower.slice(i, i + v.length) === v) best = v;
+      }
+      if (best) { out += "<mark>" + esc(text.slice(i, i + best.length)) + "</mark>"; i += best.length; }
+      else { out += esc(text[i]); i++; }
+    }
+    return out + (end < text.length ? "…" : "");
+  }
+
   function metaOf(st, e) {
     var bits = [];
     if (st === "trpg") {
@@ -371,15 +420,18 @@
   // ══════════════════════════════════════════════════════════
   function hitHtml(st, hit) {
     var e = hit.e, meta = metaOf(st.key, e), tags = (e.tags || []).slice(0, 4);
-    var tagHtml = "", i;
+    var tagHtml = "", i, snip = "";
     for (i = 0; i < tags.length; i++) {
       tagHtml += '<span class="ha-tag">' + esc(tags[i]) + "</span>";
     }
+    if (e.text) snip = snippet(e.text, hit.terms || []);
     return '<a class="ha-hit" href="' + esc(urlOf(st.key, e)) + '">' +
       '<span class="ha-hit-t">' + esc(e.title || "(无标题)") + "</span>" +
       '<p class="ha-hit-m">' +
       (meta ? '<span class="ha-from">' + esc(meta) + "</span>" : "") +
-      tagHtml + "</p></a>";
+      tagHtml + "</p>" +
+      (snip ? '<div class="ha-hit-s">正文匹配 · ' + snip + "</div>" : "") +
+      "</a>";
   }
 
   function render(box, groups, query) {
@@ -653,7 +705,7 @@
         return body.then(function (text) {
           var st = stationOf(d.site);
           return { n: 0, st: st.name, stKey: st.key, title: d.title,
-            meta: [d.kind, d.belong, d.session ? "原始记录；对应场次：" + d.session : ""].filter(Boolean).join(" · "),
+            meta: [d.kind, d.belong, d.session ? "整理版原文；对应场次：" + d.session : ""].filter(Boolean).join(" · "),
             url: BASE + d.site + "/" + d.path,
             text: passages({ text: text }, r.terms, limits.enumer) };
         });
@@ -1149,7 +1201,7 @@
         ranked.slice(0, LIMIT_TOTAL).forEach(function (r) {
           var st = stationOf(r.doc.site);
           if (!map[st.key]) { map[st.key] = { st: st, hits: [] }; groups.push(map[st.key]); }
-          map[st.key].hits.push({ e: r.doc, sc: r.score });
+          map[st.key].hits.push({ e: r.doc, sc: r.score, terms: r.terms });
         });
         render(out, groups, query); cur.query = query; cur.groups = groups;
         showWarning(); renderAIEntry();
@@ -1213,7 +1265,7 @@
         "<p>你好，我是黑柩 Wiki 的助手 👋</p>" +
         "<p>可以直接问我关于《黑柩》的任何问题 —— 人物、势力、某一段剧情、" +
         "某一季某一场发生了什么、某人说过什么话，都可以。</p>" +
-        "<p>我会先检索 wiki 四站和跑团原始记录，再依据查到的原文回答，" +
+        "<p>我会先检索 wiki 四站和跑团整理版原文，再依据查到的原文回答，" +
         "并标出来源编号；资料里没有的我会直说没有。</p>" +
         '<p class="ha-greet-tip">第一次使用需要填一次 DeepSeek API key（只存在本页）。</p>');
     }

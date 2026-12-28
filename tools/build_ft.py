@@ -109,6 +109,10 @@ def build():
                   for e in entries if not e.get('frag')}
         documents = []
         for path in sorted((DOCS / site / group).rglob('*.html')):
+            # 跑团原始原文（逐字记录，带时间戳/原始账号名）不进入全文索引：
+            # 页面本身保留可访问，但搜索与问答只用整理版原文（NN.html）。
+            if site == 'trpg' and group == 'raw' and path.name.endswith('-raw.html'):
+                continue
             relative = path.relative_to(DOCS / site).as_posix()
             title, body = extract(path.read_text(encoding='utf-8'))
             entry = lookup.get(relative, {})
