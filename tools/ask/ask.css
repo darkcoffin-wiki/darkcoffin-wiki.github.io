@@ -434,3 +434,11 @@
   .heijiu-ui .ha-send,.heijiu-ui .ha-end{flex:1 1 auto}
   .heijiu-ui .ha-turn-src{margin-left:0}
 }
+
+/* 问答模型和检索状态 */
+.heijiu-ui .ha-options { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem; margin:.5rem 0; font-size:.85rem; }
+.heijiu-ui .ha-model { max-width:100%; padding:.3rem .5rem; border:1px solid var(--border, #777); border-radius:6px; color:inherit; background:var(--bg, #fff); font:inherit; }
+.heijiu-ui .ha-options label { display:flex; gap:.4rem; align-items:center; }
+.heijiu-ui .ha-price, .heijiu-ui .ha-ft-warning { font-size:.8rem; opacity:.8; }
+.heijiu-ui .ha-ft-warning:empty { display:none; }
+.heijiu-ui .ha-retrieving, .heijiu-ui .ha-thinking { border-left:3px solid currentColor; padding-left:.7rem; }
