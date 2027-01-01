@@ -140,6 +140,8 @@ def alias_noise(alias, body, s, e):
     suf = NOISE_SUFFIX.get(alias)
     if suf and e < len(body) and body[e] in suf:
         return "suffix:" + body[e]
+    if alias == "洗尘" and body[max(0, s - 2):s] == "接风":
+        return "ctx:接风洗尘"
     if len(alias) == 2 and alias[0] == alias[1]:
         if (s > 0 and body[s - 1] == alias[0]) or (e < len(body) and body[e] == alias[1]):
             return "dup"

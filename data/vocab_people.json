@@ -1230,6 +1230,16 @@
    "evidence": "柳生敬：（行礼，递上）家主，在下送您一把宝刀，愿时崎家繁荣昌盛、武运昌隆。"
   },
   {
+   "tag": "柳生安安",
+   "entries": 3,
+   "kind": "person",
+   "confidence": 1,
+   "variants": [
+    "安安"
+   ],
+   "evidence": "柳生安安：（微笑）月见姐，时崎姐，川崎哥……"
+  },
+  {
    "tag": "比利",
    "entries": 1,
    "kind": "person",
@@ -1244,6 +1254,14 @@
    "confidence": 1,
    "variants": [],
    "evidence": "我记得是泡泡，秘密谋杀了王富贵，也就是富贵集团的董事长，这导"
+  },
+  {
+   "tag": "里克",
+   "entries": 3,
+   "kind": "person",
+   "confidence": 1,
+   "variants": [],
+   "evidence": "“里克总统刚刚宣布希联再次统一，正是需要用人的时候。"
   },
   {
    "tag": "洗尘",
