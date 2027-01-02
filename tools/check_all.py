@@ -295,6 +295,22 @@ def main():
                         % (len(miss_rep), "、".join(miss_rep[:3])))
         if not os.path.exists(os.path.join(DOCS, "report", "index.html")):
             errs.append("分析站·缺首页 report/index.html")
+        # 重制报告的旧版归档页：每个旧版一份页面，且首页卡片右下角旧版按钮可达。
+        old_p = os.path.join(W, "report-data", "catalog_old.json")
+        if os.path.exists(old_p) and os.path.exists(os.path.join(DOCS, "report", "index.html")):
+            oc = json.load(io.open(old_p, encoding="utf-8"))
+            miss_old = [r["old_slug"] for r in oc
+                        if not os.path.exists(os.path.join(DOCS, "report", "old",
+                                                           r["old_slug"] + ".html"))]
+            if miss_old:
+                errs.append("分析站·缺旧版归档页：%d 个（例：%s）"
+                            % (len(miss_old), "、".join(miss_old[:3])))
+            ridx_t = io.open(os.path.join(DOCS, "report", "index.html"), encoding="utf-8").read()
+            miss_btn = [r["old_slug"] for r in oc
+                        if ('href="old/%s.html"' % r["old_slug"]) not in ridx_t]
+            if miss_btn:
+                errs.append("分析站首页缺旧版按钮：%d 个（例：%s）"
+                            % (len(miss_btn), "、".join(miss_btn[:3])))
     else:
         warns.append("分析站：未找到 report-data/catalog.json（跳过报告页检查）")
 

@@ -592,7 +592,7 @@ def render_novel_page(w, parts, has_parts):
 # ══════════════════════════════════════════════════════════════
 # 渲染报告页
 # ══════════════════════════════════════════════════════════════
-def render_report(key, cfg, md, slug=None, works=None):
+def render_report(key, cfg, md, slug=None, works=None, old=None):
     """key：原中文名（**查配置用这个**）；slug：ASCII 文件名（只用于文件名，本函数不用）。
 
     works：独立作品表。报告若绑定了原著（works[key]），页头会多一条
@@ -638,6 +638,15 @@ def render_report(key, cfg, md, slug=None, works=None):
     # 页头的可选行拼成一块：空着的时候不要留下「只有两个空格」的行，
     # 否则每份报告页的 HTML 里都会多出几行空白，diff 里也难看。
     extra = []
+    old_html = ""
+    if old:
+        cur = cfg["remakes"].get(key, "")
+        old_label = "%s · %s" % (old["version"], old["date"])
+        old_html = ('<p class="rp-oldnote">⚠️ 这是 <strong>%s</strong> 的旧版归档，'
+                    '内容已被%s<strong>当前重制版</strong>取代，仅供版本对照。</p>'
+                    % (html.escape(old_label),
+                       ('（%s）' % html.escape(cur)) if cur else ""))
+        extra.append(old_html)
     if origin:
         extra.append(origin)
     extra.append('<p class="rp-ai">%s</p>' % warn)
@@ -651,11 +660,23 @@ def render_report(key, cfg, md, slug=None, works=None):
     crumb_mid = (' · <a href="../index.html#%s">%s</a>'
                  % (html.escape(_col["anchor"]), html.escape(_col["name"]))
                  if _col else "")
+    if old:
+        series_badge = ('<span class="rp-oldbadge">旧版 %s · %s</span>'
+                        % (html.escape(old["version"]), html.escape(old["date"])))
+        crumb = ('<a href="../index.html">分析站</a> · '
+                 '<a href="../entry/%s.html">%s</a> · 旧版 %s'
+                 % (old["slug"], html.escape(meta_t), html.escape(old["version"])))
+        back = ('<p class="back"><a href="../entry/%s.html">← 返回当前重制版</a>'
+                ' · <a href="../index.html">返回分析站首页</a></p>' % old["slug"])
+    else:
+        series_badge = remake_badge(cfg, key)
+        crumb = '<a href="../index.html">分析站</a>%s · %s' % (crumb_mid, html.escape(meta_t))
+        back = '<p class="back"><a href="../index.html">← 返回分析站首页</a></p>'
 
     return f"""<article class="rp-doc">
-<nav class="crumbs"><a href="../index.html">分析站</a>{crumb_mid} · {html.escape(meta_t)}</nav>
+<nav class="crumbs">{crumb}</nav>
 <header class="rp-head">
-  <p class="rp-series mono">{html.escape(num_txt)}{remake_badge(cfg, key)}</p>
+  <p class="rp-series mono">{html.escape(num_txt)}{series_badge}</p>
   <h1>{html.escape(meta_t)}</h1>
   {f'<p class="rp-sub">{html.escape(meta_s)}</p>' if meta_s else ''}
   <p class="rp-meta muted">{hanzi:,} 汉字 · {n_tbl} 张表 · {basis}</p>
@@ -665,7 +686,7 @@ def render_report(key, cfg, md, slug=None, works=None):
 <section class="rp-body">
 {html_body}
 </section>
-<p class="back"><a href="../index.html">← 返回分析站首页</a></p>
+{back}
 </article>"""
 
 
@@ -703,10 +724,15 @@ def work_card(cfg, w, by, works):
             slug=w["slug"], rb=rep_btn)
 
 
-def render_index(cfg, catalog, works=None):
+def render_index(cfg, catalog, works=None, old_catalog=None):
     works = works or {}
     # g["reports"] 里写的是**原中文名**，故按 key 建索引
     by = {(c.get("key") or c["slug"]): c for c in catalog}
+    old_by = {}
+    for oc in (old_catalog or []):
+        old_by.setdefault(oc.get("key") or oc["slug"], []).append(oc)
+    for k in old_by:
+        old_by[k].sort(key=lambda x: x.get("version_num", 0))
     blocks = []
     n_works = 0
     for g in cfg["groups"]:
@@ -722,18 +748,32 @@ def render_index(cfg, catalog, works=None):
                     continue
                 t = cfg["titles"].get(slug, slug)
                 sub = cfg["subtitles"].get(slug, "")
-                cards.append(
-                    '<a class="rp-card" href="entry/{slug}.html">'
+                rm = remake_badge(cfg, slug)
+                olds = old_by.get(slug) or []
+                base = (
                     '<p class="rp-series mono">{n}</p><h3>{t}</h3>'
                     '<p class="rp-sub">{sub}</p>'
-                    '<p class="muted">{h} 汉字 · {tb} 张表</p>{rm}</a>'.format(
+                    '<p class="muted">{h} 汉字 · {tb} 张表</p>').format(
                         n=html.escape(card_series_label(slug, cfg, works)),
-                        # 卡片窄，把重制标记放到最后一行，免得把系列标签挤成两行、
-                        # 让同一行里这张卡的标题比邻卡低一截
-                        rm=remake_badge(cfg, slug),
                         t=html.escape(t), sub=html.escape(sub),
-                        h=format(c["hanzi"], ","), tb=c["tables"],
-                        slug=c["slug"]))   # 卡片链接用 ASCII slug
+                        h=format(c["hanzi"], ","), tb=c["tables"])
+                if olds:
+                    links = "".join(
+                        '<a class="rp-oldlink" href="old/{old_slug}.html" '
+                        'title="查看 {t} 旧版 {ver}（{date}）">旧版 {ver}</a>'.format(
+                            old_slug=oc["old_slug"], t=html.escape(t),
+                            ver=html.escape(oc["version"]), date=html.escape(oc.get("date", "")))
+                        for oc in olds)
+                    cards.append(
+                        '<div class="rp-card rp-card--remake">'
+                        '<a class="rp-main" href="entry/{slug}.html">{base}</a>'
+                        '<div class="rp-cardfoot">{rm}'
+                        '<div class="rp-oldlinks">{links}</div></div></div>'.format(
+                            slug=c["slug"], base=base, rm=rm, links=links))
+                else:
+                    cards.append(
+                        '<a class="rp-card" href="entry/{slug}.html">'
+                        '{base}{rm}</a>'.format(slug=c["slug"], base=base, rm=rm))
         blocks.append(
             '<section class="rp-group"%s><h2>%s</h2>'
             '<p class="muted">%s</p>'
@@ -832,6 +872,27 @@ white-space:nowrap}
 /* 卡片里单独占一行（放在字数之后）：与系列标签同行会把标签挤成两行，
    同一行里这张卡的标题就会比邻卡低一截。 */
 .rp-card .rp-remake{display:block;width:max-content;margin:.45rem 0 0}
+/* 有旧版归档的重制报告：整卡主链接 + 底部一行（左「重制」、右旧版按钮），
+   旧版按钮放在卡片右下角，与跑团站季卡的「相关内容」同一思路；
+   卡片本身用 div，避免把旧版按钮嵌进主链接。 */
+.rp-card--remake{display:flex;flex-direction:column}
+.rp-card--remake .rp-main{display:block;color:inherit}
+.rp-card--remake .rp-main:hover{text-decoration:none}
+.rp-cardfoot{display:flex;align-items:center;justify-content:space-between;
+gap:.4rem;flex-wrap:wrap;margin-top:.5rem}
+.rp-card .rp-cardfoot .rp-remake{display:inline-block;margin:0}
+.rp-oldlinks{margin-left:auto;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:.35rem}
+.rp-oldlink{display:inline-block;padding:.08rem .55rem;border:1px solid var(--accent2);
+border-radius:99px;font-size:.74rem;font-weight:600;line-height:1.55;
+color:var(--accent2);white-space:nowrap}
+.rp-oldlink:hover{background:var(--accent2);color:#fff;text-decoration:none}
+.rp-oldbadge{display:inline-block;margin-left:.5rem;padding:.02rem .45rem;
+border:1px solid var(--muted);border-radius:99px;color:var(--muted);
+font-size:.72rem;font-weight:700;letter-spacing:.04em;vertical-align:.06em;
+white-space:nowrap}
+.rp-oldnote{margin:.6rem 0 0;padding:.55rem .9rem;border-left:3px solid var(--muted);
+background:var(--card);border-radius:0 10px 10px 0;font-size:.92rem}
+.rp-oldnote a{color:var(--accent);font-weight:600}
 .rp-head h1{font-size:1.85rem;line-height:1.35;margin:0 0 .4rem}
 .rp-sub{color:var(--muted);margin:.2rem 0 .5rem;font-size:.98rem}
 .rp-meta{margin:.2rem 0 .7rem}
@@ -1021,6 +1082,9 @@ def main():
         sys.exit("找不到 report-data/，请先跑 tools/parse_report.py")
     cfg = json.load(io.open(CFG, encoding="utf-8"))
     catalog = json.load(io.open(os.path.join(DATA, "catalog.json"), encoding="utf-8"))
+    old_catalog_path = os.path.join(DATA, "catalog_old.json")
+    old_catalog = (json.load(io.open(old_catalog_path, encoding="utf-8"))
+                   if os.path.exists(old_catalog_path) else [])
     works = load_works(cfg)
     n = 0
 
@@ -1080,6 +1144,26 @@ def main():
                  render_report(key, cfg, md, slug=slug, works=works),
                  self_rel="../", up="../../", foot_note=_foot))
 
+    # 重制报告的旧版归档页：独立目录 old/，页头标明旧版与日期，正文提示当前重制版链接。
+    old_written = 0
+    for oc in old_catalog:
+        key = oc.get("key") or oc["slug"]
+        p = os.path.join(DATA, "old", oc["old_slug"] + ".md")
+        if not os.path.exists(p):
+            continue
+        md = io.open(p, encoding="utf-8").read()
+        title = cfg["titles"].get(key, key)
+        cur = cfg.get("remakes", {}).get(key, "")
+        foot = ("本页为 <strong>%s</strong> 旧版（%s · %s）归档，仅供版本对照；"
+                "作者原文与重制版内容以当前版本为准。"
+                % (html.escape(title), html.escape(oc["version"]), html.escape(oc["date"])))
+        n += write_if_changed(
+            os.path.join(OUT, "old", oc["old_slug"] + ".html"),
+            page("%s · 旧版 %s · %s" % (title, oc["version"], cfg["site_title"]),
+                 render_report(key, cfg, md, slug=oc["slug"], works=works, old=oc),
+                 self_rel="../", up="../../", foot_note=foot))
+        old_written += 1
+
     # 本站搜索索引：报告标题 + 各节标题（子项带锚点）+ 原著与其各章
     def kind_of(k):
         if k in works and works[k].get("column_no"):
@@ -1136,11 +1220,11 @@ def main():
     # 首页也在 docs/report/ 下，而样式在共享的 docs/assets/ → 必须用 rel="../"
     n += write_if_changed(os.path.join(OUT, "index.html"),
                           page(cfg["site_title"],
-                               render_index(cfg, catalog, works)))
+                               render_index(cfg, catalog, works, old_catalog)))
 
     print(json.dumps({"station": "report", "written": n,
                       "reports": len(catalog), "order": len(order),
-                      "works": len(works)},
+                      "works": len(works), "old_versions": old_written},
                      ensure_ascii=False))
 
 

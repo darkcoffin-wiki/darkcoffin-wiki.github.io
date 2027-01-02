@@ -24,11 +24,16 @@ except Exception:
 
 W = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_SRC = r"E:\黑柩\黑柩报告"
+DEFAULT_OLD_SRC = r"E:\黑柩\_报告备份\旧版报告"
 DEFAULT_OUT = "report-data"
 
 RE_HANZI = re.compile(r"[\u4e00-\u9fff]")
 # 换源归档：`黑柩报告-XXX-v1-旧版.docx`。它们不是新报告，是备份。
 BACKUP_RE = re.compile(r"-v\d+-旧版\.docx$", re.I)
+# 当前源文件里的版本副本：`黑柩报告-XXX-v2.docx`（旧版原件与 v2 并存时取最高版本）。
+CURRENT_VER_RE = re.compile(r"^(.*?)-v(\d+)$", re.I)
+# 旧版备份：`黑柩报告-XXX-v1-旧版.docx`。
+OLD_RE = re.compile(r"^黑柩报告-(.+)-v(\d+)-旧版\.docx$", re.I)
 
 
 # ══════════════════════════════════════════════════════════════
@@ -251,6 +256,7 @@ def parse_docx(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default=DEFAULT_SRC)
+    ap.add_argument("--old-src", default=DEFAULT_OLD_SRC)
     ap.add_argument("--out", default=DEFAULT_OUT)
     args = ap.parse_args()
 
@@ -259,30 +265,48 @@ def main():
     out_dir = args.out if os.path.isabs(args.out) else os.path.join(W, args.out)
     os.makedirs(out_dir, exist_ok=True)
 
-    # `~$` 是 Word 打开文档时留下的锁文件；`_` 开头是构建/临时产物
-    # （2026-11-08 实测：报告目录里出现过一个 225 KB 的 `_build_tmp.docx`，
-    #  内容是《竖棺》的半成品副本。不跳掉的话它会变成第 22 份「报告」。）
-    # `-vN-旧版.docx` 是换源时的归档备份（2026-11-11 起用这个命名），
-    # 同理不能让它们各变成一份新报告。
-    # **只认 `黑柩报告-` 前缀**：这个文件夹按约定只放报告，但 2026-11-11 作者把
-    # 设定集（`黑柩设定集-2.0.docx`）也存了进来，不卡前缀它会变成两份「报告」。
-    files = sorted(f for f in os.listdir(args.src)
-                   if f.lower().endswith(".docx")
-                   and f.startswith("黑柩报告-")
-                   and not f.startswith(("~$", "_"))
-                   and not BACKUP_RE.search(f))
     # 中间产物与页面都用 ASCII slug（配置在 data/report_site.json 的 slugs）
-    slugs = {}
-    excludes = set()
+    slugs, excludes, source_keys = {}, set(), {}
     _cfg = os.path.join(W, "data", "report_site.json")
     if os.path.exists(_cfg):
         _c = json.load(io.open(_cfg, encoding="utf-8"))
         slugs = _c.get("slugs") or {}
         excludes = set(_c.get("exclude") or [])
+        source_keys = _c.get("source_keys") or {}
+
+    # `~$` 是 Word 打开文档时留下的锁文件；`_` 开头是构建/临时产物
+    # （2026-11-08 实测：报告目录里出现过一个 225 KB 的 `_build_tmp.docx`，
+    #  内容是《竖棺》的半成品副本。不跳掉的话它会变成第 22 份「报告」。）
+    # `-vN-旧版.docx` 是换源时的归档备份（2026-11-11 起用这个命名），
+    # 同理不能让它们各变成一份新报告。
+    # **只认 `黑柩报告-` 前缀与配置里登记的长报告名**：这个文件夹按约定只放报告，
+    # 但 2026-11-11 作者把设定集（`黑柩设定集-2.0.docx`）也存了进来，不卡白名单
+    # 它会变成两份「报告」。
+    # 2027-01 起，作者会把重制版另存为 `黑柩报告-XXX-v2.docx` 与旧版原件并存：
+    # 按去掉 `-vN` 后的 key 分组，取版本号最高者作为当前版。
+    candidates = {}
+    for f in sorted(os.listdir(args.src)):
+        if not f.lower().endswith(".docx") or f.startswith(("~$", "_")) or BACKUP_RE.search(f):
+            continue
+        stem = f[:-5]
+        if f.startswith("黑柩报告-"):
+            raw = stem[len("黑柩报告-"):]
+            m = CURRENT_VER_RE.match(raw)
+            key, ver = (m.group(1), int(m.group(2))) if m else (raw, 0)
+        elif stem in source_keys:
+            key, ver = source_keys[stem], 0
+        else:
+            continue
+        candidates.setdefault(key, []).append((ver, f))
+    chosen = {}
+    for key, rows in candidates.items():
+        ver, fn = max(rows, key=lambda x: (x[0], x[1]))
+        chosen[key] = fn
+
     catalog, issues = [], []
-    print("解析 %d 份报告 → %s" % (len(files), out_dir))
-    for fn in files:
-        key = fn.replace("黑柩报告-", "").replace(".docx", "")
+    print("解析 %d 份报告 → %s" % (len(chosen), out_dir))
+    for key in sorted(chosen):
+        fn = chosen[key]
         if key in excludes:
             # 「隔离」：docx 还在本地，但不进 catalog → 不生成页面、不进首页、不进搜索。
             # 待润色重编号的那两篇（叶心 / 三大恨与李天下）走这条路。
@@ -309,6 +333,53 @@ def main():
              sum(c["ragged_rows"] for c in catalog),
              sum(c["list_items"] for c in catalog)))
     print("已写出 catalog.json")
+
+    # ── 重制报告的旧版归档 ──────────────────────────────────────────
+    # 旧版备份放在 `_报告备份/旧版报告`（只读归档，不覆盖原件），
+    # 与当前报告分开解析到 `report-data/old/<slug>-vN.md`，不混进 catalog.json
+    # （因此旧版不会进首页卡片、搜索索引，也不会取代当前版）。
+    old_catalog = []
+    old_dir = os.path.join(out_dir, "old")
+    os.makedirs(old_dir, exist_ok=True)
+    for oldf in os.listdir(old_dir):
+        if oldf.endswith(".md"):
+            os.remove(os.path.join(old_dir, oldf))
+    _c = json.load(io.open(_cfg, encoding="utf-8")) if os.path.exists(_cfg) else {}
+    old_dates = _c.get("old_versions") or {}
+    current = {r["key"]: r["slug"] for r in catalog}
+    if os.path.isdir(args.old_src):
+        print("解析旧版归档 %s → %s" % (args.old_src, old_dir))
+        old_candidates = {}
+        for f in sorted(os.listdir(args.old_src)):
+            m = OLD_RE.match(f)
+            if not m:
+                continue
+            key, num = m.group(1), int(m.group(2))
+            if key not in current:
+                continue
+            old_candidates.setdefault(key, {})[num] = f
+        for key in sorted(old_candidates):
+            dates = old_dates.get(key) or []
+            slug = current[key]
+            for num, fn in sorted(old_candidates[key].items()):
+                p = os.path.join(args.old_src, fn)
+                r = parse_docx(p)
+                date = dates[num - 1] if len(dates) >= num and dates[num - 1] else ""
+                if not date:
+                    import datetime
+                    date = datetime.date.fromtimestamp(os.path.getmtime(p)).isoformat()
+                rec = {"file": fn, "key": key, "slug": slug,
+                       "version": "v%d" % num, "version_num": num,
+                       "date": date, "old_slug": "%s-v%d" % (slug, num),
+                       **{k: v for k, v in r.items() if k != "md"}}
+                old_catalog.append(rec)
+                io.open(os.path.join(old_dir, rec["old_slug"] + ".md"), "w",
+                        encoding="utf-8", newline="\n").write(r["md"] + "\n")
+                print("  旧版 %-30s %-3s %s  %7s 字 | 表 %2d"
+                      % (slug[:30], "v%d" % num, date, format(r["hanzi"], ","), r["tables"]))
+    io.open(os.path.join(out_dir, "catalog_old.json"), "w", encoding="utf-8",
+            newline="\n").write(json.dumps(old_catalog, ensure_ascii=False, indent=1) + "\n")
+    print("已写出 catalog_old.json（%d 份旧版）" % len(old_catalog))
 
 
 if __name__ == "__main__":
