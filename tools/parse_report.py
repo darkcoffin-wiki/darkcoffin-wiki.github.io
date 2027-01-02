@@ -346,6 +346,7 @@ def main():
             os.remove(os.path.join(old_dir, oldf))
     _c = json.load(io.open(_cfg, encoding="utf-8")) if os.path.exists(_cfg) else {}
     old_dates = _c.get("old_versions") or {}
+    old_skip = {k: set(v or []) for k, v in (_c.get("old_skip") or {}).items()}
     current = {r["key"]: r["slug"] for r in catalog}
     if os.path.isdir(args.old_src):
         print("解析旧版归档 %s → %s" % (args.old_src, old_dir))
@@ -360,8 +361,12 @@ def main():
             old_candidates.setdefault(key, {})[num] = f
         for key in sorted(old_candidates):
             dates = old_dates.get(key) or []
+            skip = old_skip.get(key) or set()
             slug = current[key]
             for num, fn in sorted(old_candidates[key].items()):
+                if ("v%d" % num) in skip:
+                    print("  跳过过渡版 %-24s v%d（不公开旧版页）" % (key[:24], num))
+                    continue
                 p = os.path.join(args.old_src, fn)
                 r = parse_docx(p)
                 date = dates[num - 1] if len(dates) >= num and dates[num - 1] else ""

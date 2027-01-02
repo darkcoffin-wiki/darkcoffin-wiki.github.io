@@ -1164,6 +1164,15 @@ def main():
                  self_rel="../", up="../../", foot_note=foot))
         old_written += 1
 
+    # 清理已从旧版目录撤下的归档页（例如被标为过渡版、不再公开展示的旧版）。
+    old_dir_out = os.path.join(OUT, "old")
+    expected_old = {oc["old_slug"] + ".html" for oc in old_catalog}
+    if os.path.isdir(old_dir_out):
+        for fn in os.listdir(old_dir_out):
+            if fn.endswith(".html") and fn not in expected_old:
+                os.remove(os.path.join(old_dir_out, fn))
+                print("  移除旧版归档页", fn)
+
     # 本站搜索索引：报告标题 + 各节标题（子项带锚点）+ 原著与其各章
     def kind_of(k):
         if k in works and works[k].get("column_no"):
